@@ -798,6 +798,25 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
 .sheet { background: linear-gradient(180deg, rgba(40,32,40,.92), rgba(22,18,24,.94)); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
 .chipbal b, .goldbal b, .seat .ch, .pot b, #raiseAmt { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .card.flip::before, .seat.win .glow, .sqcover em { animation: none; } }
+/* ===== v1.6 compact table for short phones (stage under 560px tall) ===== */
+@container (max-height: 560px) {
+  .table { width: min(100cqw - 24px, (100cqh - 84px) * .76); aspect-ratio: 3 / 4; }
+  .seat { --av: 42px; }
+  .seat.s0 { --av: 54px; }
+  .seat .plate { min-width: 62px; padding: 1px 6px 3px; }
+  .plate .nm { font-size: 10.5px; max-width: 70px; }
+  .plate .ch { font-size: 12px; }
+  .seat .hole .card { --cw: 18px; }
+  .seat.s0 .hole .card:nth-child(n) { --cw: 40px; }
+  .seat .bubble { font-size: 10px; padding: 1px 6px; }
+  .tbclock { left: calc(50% - 112px); bottom: 46px; }
+  .tbclock .aclock { width: 40px; height: 40px; }
+  .tbclock span { top: 13px; width: 40px; font-size: 9px; }
+  .tbclock b { font-size: 14px; }
+  .replaybtn { width: 40px; height: 40px; bottom: 52px; }
+  .replaybtn svg { width: 26px; height: 26px; }
+  .hstr { display: none; }
+}
 </style>
 
 <div class="app" id="app" data-felt="burgundy">
@@ -933,7 +952,7 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
         <button type="button" data-sm="vib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/></svg><span>진동</span><i class="sw" id="swVib"></i></button>
         <button type="button" data-sm="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>공유하기</span><em>›</em></button>
         <button type="button" data-sm="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 12h10M16 8l4 4-4 4"/><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/></svg><span>종료</span><em>›</em></button>
-        <p class="ver">살롱 포커 클럽 · 버전 1.5</p>
+        <p class="ver">살롱 포커 클럽 · 버전 1.6</p>
       </nav>
       <div class="sm-dim" id="smDim"></div>
     </div>
@@ -1284,10 +1303,18 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch (e) { S = defaults(); }
 if (!S.clubs || !S.clubs.length || !S.audio) S = defaults();
 S.opt = Object.assign({ fourColor: true, back: 'blue', showHand: true, fast: false }, S.opt || {});
+if (S.seatChips > 0) { S.bank += S.seatChips; S.stats.net = (S.stats.net || 0) + S.seatChips; S.refunded = S.seatChips; S.seatChips = 0; }
 S.gold = S.gold ?? 20; S.jackpot = S.jackpot || 52480; S.daily = S.daily || { streak: 0, last: '' }; S.hist = S.hist || [];
 S.clubs.forEach(cl => { cl.tables = cl.tables || []; if (cl.notice == null) cl.notice = cl.id === '070101' ? '마담 살롱에 오신 걸 환영해요.\n매너 있는 플레이, 즐거운 한 판!' : `${cl.name} 공지 · 즐거운 게임 되세요.`; });
 S.clubs.forEach(cl => CHARS.forEach(ch => { if (!cl.members.some(m => m.cid === ch.id)) cl.members.push({ cid: ch.id, chips: rnd(30, 300) * 100 * cl.mult }); }));
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable */ } }
+function save() {
+  try {
+    let t = null; try { t = T; } catch (e) { /* table state not created yet */ }
+    if (t && t.kind !== 'sng' && t.seats && t.seats[0]) { const me = t.seats[0], mid = t.phase !== 'result' && t.phase !== 'idle' && me.hole && me.hole.length; S.seatChips = (mid ? (me.startChips ?? me.chips) : me.chips) + (t.topup || 0); }
+    else S.seatChips = 0;
+    localStorage.setItem(KEY, JSON.stringify(S));
+  } catch (e) { /* storage unavailable */ }
+}
 try { if (localStorage.getItem(KEY)) localStorage.removeItem('salon-poker-club.v1'); } catch (e) { /* storage unavailable */ }
 const club = () => S.clubs.find(c => c.id === S.cur) || S.clubs[0];
 const getTable = id => RING.find(x => x.id === id) || club().tables.find(x => x.id === id);
@@ -2090,7 +2117,7 @@ function showBanner(html, btns) {
 function exitTable() {
   if (!T) return;
   GEN++; clearTimer(); closeModal(); cancelAnimationFrame(rafId);
-  if (T.kind !== 'sng') { const back = T.seats[0].chips; S.bank += back; S.stats.net += back; if (back) toast(`칩 ${fmt(back)}개를 지갑으로 옮겼어요`); }
+  if (T.kind !== 'sng') { const back = T.seats[0].chips + (T.topup || 0); T.topup = 0; S.bank += back; S.stats.net += back; if (back) toast(`칩 ${fmt(back)}개를 지갑으로 옮겼어요`); }
   T = null; save(); show('lobby'); renderLobby();
 }
 function leaveFlow() {
@@ -2869,6 +2896,9 @@ finishHand = (orig => function (html, won) { orig(html, won);
     const wrap = $('bannerBtns'), b = document.createElement('button'); b.type = 'button'; b.className = 'rabbitbtn'; b.textContent = '래빗 헌트';
     b.onclick = () => { b.disabled = true; rabbitHunt(); }; wrap.insertBefore(b, wrap.firstChild);
   } })(finishHand);
+window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+if (S.refunded) { const r = S.refunded; delete S.refunded; save(); setTimeout(() => toast(`지난번 테이블에 남아 있던 칩 ${fmt(r)}개를 지갑으로 돌려드렸어요`), 400); }
 window.__salon = { evalCards, omahaBest, handName, state: () => T, store: () => S };
 applyFelt();
 syncAudioUI(); renderWallet();
