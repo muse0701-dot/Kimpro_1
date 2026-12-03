@@ -87,7 +87,7 @@ const issues = []; const note = (k, m) => issues.push(k + ': ' + m);
         const opp = (await pg.$$('.seat:not(.empty):not(.s0) .avatar'))[k];
         if (opp) { await opp.click(); if (await safeClick('#pfTag')) { await pg.click('[data-ti=rock]'); await pg.click('[data-tcol="#22d36b"]'); await pg.click('#tgOk'); } await safeClick('#pfMute'); await safeClick('#tmClose'); }
       }
-      await pg.click('.s0 .avatar'); await safeClick('#throwMenu [data-chg=shark]'); await safeClick('#tmClose');
+      await pg.click('.s0 .avatar'); await safeClick('#throwMenu [data-chg=max]'); await safeClick('#tmClose');
       console.log(W, 'after items', id, await driver(5, 'after items ' + id));
       await leave();
     }
@@ -105,13 +105,19 @@ const issues = []; const note = (k, m) => issues.push(k + ': ' + m);
     await pg.click('#bonusBtn'); await pg.click('#mBtns button.primary'); await pg.click('#wheelBtn'); await pg.click('#mBtns button.primary'); await pg.waitForTimeout(600); await safeClick('#mBtns button');
     for (const t of ['rank', 'me', 'game']) await pg.click(`[data-tab=${t}]`);
     await pg.click('#setBtn');
-    await pg.fill('#setNick', '마담QA'); await pg.click('#setNickOk'); await pg.click('#mBody [data-chg=panda]');
+    await pg.fill('#setNick', '마담QA'); await pg.click('#setNickOk'); await pg.click('#mBody [data-chg=jack]');
     await pg.click('[data-st=sound]'); await pg.click('#sBgm'); await pg.click('#sBgm'); await pg.fill('#sSfxVol', '30'); await pg.click('#sTest');
     await pg.click('[data-st=notif]'); for (const id of ['nTurn','nBig','nChat','nItems','nToast','nVib']) { await pg.click('#'+id); await pg.click('#'+id); }
     await pg.click('[data-st=game]'); await pg.click('#gFour'); await pg.click('#gFast'); await pg.click('#gConfirm'); await pg.click('#gConfirm'); for (const id of ['gMeter','gEq','gSqueeze','gBB','gWinFx']) { await pg.click('#'+id); await pg.click('#'+id); }
     await pg.click('[data-st=table]'); await pg.click('#mBody [data-back=green]'); await pg.click('#mBody [data-felt=navy]'); await pg.click('#mBtns button.primary');
+    await pg.evaluate(() => { window.__salon.store().gold = 2000; });
+    await pg.click('#shopBtn'); for (const t of ['vip', 'char', 'item', 'chips']) { await pg.click(`[data-sh=${t}]`); await pg.waitForTimeout(40); }
+    await pg.click('[data-sh=vip]'); await pg.click('[data-buy="vip:gold"]'); await pg.click('#mBtns button.primary'); await pg.waitForTimeout(80);
+    await pg.click('[data-sh=item]'); await pg.click('[data-buy="tb:10"]'); await pg.click('#mBtns button.primary'); await pg.waitForTimeout(80);
+    await pg.evaluate(() => { document.getElementById('modal').hidden = true; });
+    { const v = await pg.evaluate(() => { const S = window.__salon.store(); return [S.vip && S.vip.tier, S.tbPack, S.gold].join(','); }); if (v !== 'gold,10,1470') issues.push('SHOP wrong: ' + v); console.log(W, 'shop', v); }
     const st = await pg.evaluate(() => { const S = window.__salon.store(); return [S.nick, S.avatar, S.audio.sfxVol, S.opt.back, S.felt, S.opt.fourColor].join(','); });
-    if (st !== '마담QA,panda,30,green,navy,false') issues.push('SETTINGS saved wrong: ' + st);
+    if (st !== '마담QA,jack,30,green,navy,false') issues.push('SETTINGS saved wrong: ' + st);
     console.log(W, 'settings', st);
     await pg.click('[data-mode=holdem]'); await pg.click('[data-ring=n2]'); await pg.click('#mBtns button.primary'); console.log(W, 'after settings', await driver(8, 'after settings'));
     const nm = await pg.textContent('.s0 .nm'); if (!nm.includes('마담QA')) issues.push('nick not on table: ' + nm);

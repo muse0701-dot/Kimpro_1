@@ -817,13 +817,52 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
   .replaybtn svg { width: 26px; height: 26px; }
   .hstr { display: none; }
 }
+/* ===== v1.7 shop · VIP · premium ===== */
+.goldbal { cursor: pointer; font: inherit; color: inherit; }
+.goldbal b { font-family: var(--font-num); color: #ffd23a; font-size: 14px; }
+.me-chip { position: relative; }
+.melv { font: 700 10px/1 var(--font-num); font-style: normal; color: var(--muted); margin-left: -2px; }
+.me-chip[data-vip="bronze"] .mini { border-color: #d08a4e; } .me-chip[data-vip="silver"] .mini { border-color: #c9d3df; }
+.me-chip[data-vip="gold"] .mini { border-color: #f5c842; box-shadow: 0 0 10px rgba(245,200,66,.6); }
+.pbadge { position: absolute; right: 2px; bottom: 2px; z-index: 3; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 900 10px/1 var(--font-num); font-style: normal; color: #1d1408; border: 1.5px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,.5); pointer-events: none; }
+.pbadge.t-bronze { background: radial-gradient(circle at 35% 30%, #ffd2a8, #c27a3c 60%, #7a4520); }
+.pbadge.t-silver { background: radial-gradient(circle at 35% 30%, #fff, #c9d3df 60%, #7d8896); }
+.pbadge.t-gold { background: radial-gradient(circle at 35% 30%, #fff3a0, #f2b400 60%, #a86f00); }
+.pbadge.lock { color: #fff; } .pbadge svg { width: 11px; height: 11px; }
+.cs-card .pic, .pf-clist button, .shic { position: relative; }
+.cs-card .pic .pbadge { width: 24px; height: 24px; font-size: 12px; right: 4px; bottom: 4px; }
+.pf-clist button .pbadge { right: 0; top: 0; bottom: auto; width: 16px; height: 16px; font-size: 9px; }
+.cs-card:has(.pbadge.lock) .pic, .pf-clist button:has(.pbadge.lock) .mini { filter: grayscale(.85) brightness(.7); }
+.vipchip { display: inline-block; font: 800 10.5px/1 var(--font-num); padding: 3px 7px; border-radius: 999px; color: #1d1408; vertical-align: 1px; }
+.vipchip.t-bronze { background: linear-gradient(180deg, #ffd2a8, #c27a3c); } .vipchip.t-silver { background: linear-gradient(180deg, #fff, #aab4c2); } .vipchip.t-gold { background: linear-gradient(180deg, #fff3b8, #f2c75c 45%, #c8922a); }
+.gcoin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3a0, #f2b400 60%, #a86f00); box-shadow: 0 0 0 1px #7a5200; vertical-align: -2px; flex: none; }
+.shophead { display: flex; justify-content: space-between; align-items: center; font: 700 13px var(--font-num); color: var(--muted); }
+.shgold { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,210,60,.45); background: rgba(255,210,60,.08); }
+.shgold b { color: #ffd23a; font-size: 15px; }
+.shlist { display: grid; gap: 8px; max-height: min(52vh, 420px); overflow-y: auto; padding-right: 2px; }
+.shnote { font-size: 12.5px; color: var(--muted); }
+.shrow { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border: 1px solid rgba(207,169,95,.22); }
+.shic { width: 48px; height: 48px; display: grid; place-items: center; }
+.shic svg { width: 44px; height: 44px; }
+.shic.av { border-radius: 50%; overflow: hidden; overflow: visible; }
+.shic.av > :first-child { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: block; }
+.shtxt { display: grid; gap: 2px; min-width: 0; }
+.shtxt b { font-size: 14px; } .shtxt small { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.tierlbl { font: 800 10px/1 var(--font-num); font-style: normal; padding: 2px 6px; border-radius: 4px; color: #1d1408; vertical-align: 1px; }
+.tierlbl.t-bronze { background: #d08a4e; } .tierlbl.t-silver { background: #c9d3df; } .tierlbl.t-gold { background: #f5c842; }
+.shbuy { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 6px 12px; border-radius: 10px; font: 800 14px var(--font-num); color: #2a1a00; border: 0; background: linear-gradient(180deg, #fff3c4 0%, #f2c75c 40%, #c8922a 100%); box-shadow: inset 0 1px 0 #fff9, 0 2px 6px rgba(0,0,0,.4); white-space: nowrap; }
+.shbuy.own { background: rgba(255,255,255,.1); color: var(--text); border: 1px solid rgba(255,255,255,.2); box-shadow: none; }
+.seat.vipgold .plate { border-color: #f5c842; box-shadow: 0 0 0 1px #f5c842, 0 0 14px rgba(245,200,66,.55); }
+.shic .pbadge svg { width: 11px; height: 11px; }
+@media (max-width: 420px) { .chipbal span { display: none; } .appbar { gap: 6px; } .chipbal { padding: 6px 10px; } #meName { display: none; } .me-chip { padding-right: 10px; gap: 6px; } .melv { font-size: 11px; color: var(--text); margin: 0; } }
 </style>
 
 <div class="app" id="app" data-felt="burgundy">
   <header class="appbar" id="appbar">
-    <button id="meBtn" class="me-chip" type="button" title="캐릭터 변경"><span class="mini" id="meMini"></span><span id="meName">김마담</span></button>
+    <button id="meBtn" class="me-chip" type="button" title="캐릭터 변경"><span class="mini" id="meMini"></span><span id="meName">김마담</span><em id="meLv" class="melv">Lv.1</em></button>
     <div class="chipbal"><span>칩</span><b id="bank">0</b></div>
-    <div class="goldbal" title="골드"><i></i><b id="gold">0</b></div>
+    <button type="button" id="goldBtn" class="goldbal" title="골드 · 상점"><i></i><b id="gold">0</b></button>
+    <button id="shopBtn" class="iconbtn" type="button" aria-label="상점"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9h16l-1.4 10.2a1 1 0 0 1-1 .8H6.4a1 1 0 0 1-1-.8z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg></button>
     <button id="setBtn" class="iconbtn" type="button" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
   </header>
 
@@ -952,7 +991,7 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
         <button type="button" data-sm="vib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/></svg><span>진동</span><i class="sw" id="swVib"></i></button>
         <button type="button" data-sm="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>공유하기</span><em>›</em></button>
         <button type="button" data-sm="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 12h10M16 8l4 4-4 4"/><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/></svg><span>종료</span><em>›</em></button>
-        <p class="ver">살롱 포커 클럽 · 버전 1.6</p>
+        <p class="ver">살롱 포커 클럽 · 버전 1.7</p>
       </nav>
       <div class="sm-dim" id="smDim"></div>
     </div>
@@ -1437,7 +1476,7 @@ function openSettings(tab) {
   const body = {
     profile: `<div class="pf-head" style="grid-template-columns:72px 1fr"><span class="pf-av" style="width:72px;height:72px">${avatar(S.avatar, true)}</span><div class="pf-id"><b>${esc(S.nick)}</b><span>ID:${pidOf(S.avatar + 'me')}</span><span>클럽: ${esc(club().name)}</span></div></div>
       <label class="setlbl">닉네임 <small>(2~10자)</small><div class="nickrow"><input type="text" id="setNick" maxlength="10" value="${esc(S.nick)}"><button type="button" class="small primary" id="setNickOk">변경</button></div><span class="err" id="nickErr"></span></label>
-      <div class="setlbl">캐릭터</div><div class="pf-clist set-cl">${CHARS.map(c => `<button type="button" data-chg="${c.id}" aria-pressed="${c.id === S.avatar}" title="${c.name}"><span class="mini">${avatar(c.id)}</span><em>${c.name}</em></button>`).join('')}</div>`,
+      <div class="setlbl">캐릭터</div><div class="pf-clist set-cl">${CHARS.map(c => `<button type="button" data-chg="${c.id}" aria-pressed="${c.id === S.avatar}" title="${c.name}"><span class="mini">${avatar(c.id)}</span>${premBadge(c.id)}<em>${c.name}</em></button>`).join('')}</div>`,
     sound: `${sw('sBgm', S.audio.bgm, '배경음', '재즈 라운지 음악')}
       <label class="vol">배경음 볼륨<input type="range" id="sBgmVol" min="0" max="100" value="${S.audio.bgmVol}"><b id="sBgmVolV">${S.audio.bgmVol}</b></label>
       ${sw('sSfx', S.audio.sfx, '효과음', '카드, 칩, 액션 소리')}
@@ -1541,7 +1580,7 @@ function openCalendar() {
   openModal('출석 달력', `<p>매일 출석하면 칩과 <b style="color:#ffd23a">골드</b>를 받아요. 골드로 시간 연장과 던지기 아이템을 쓸 수 있어요. 하루라도 빠지면 1일차부터 다시 시작해요.</p><div class="cal">${tiles}</div>`, [
     { label: '닫기' },
     { label: done ? '오늘은 받았어요' : `${fmt(DAILY[next - 1])}칩 받기`, cls: 'primary', disabled: done, fn: () => {
-      S.daily = { streak: next, last: today() }; S.bank += DAILY[next - 1]; S.gold = (S.gold || 0) + DAILY_GOLD[next - 1]; save(); renderWallet(); SFX.win(false); toast(`${next}일차 출석 보상 ${fmt(DAILY[next - 1])}칩 · 골드 ${DAILY_GOLD[next - 1]}`); if (!T) renderLobby();
+      S.daily = { streak: next, last: today() }; S.bank += Math.round(DAILY[next - 1] * vipDailyMult()); S.gold = (S.gold || 0) + DAILY_GOLD[next - 1]; save(); renderWallet(); SFX.win(false); toast(`${next}일차 출석 보상 ${fmt(Math.round(DAILY[next - 1] * vipDailyMult()))}칩 · 골드 ${DAILY_GOLD[next - 1]}`); if (!T) renderLobby();
     } },
   ]);
 }
@@ -1573,7 +1612,7 @@ $('clubNotice').onclick = () => {
     { label: '취소' }, { label: '저장', cls: 'primary', fn: () => { c.notice = $('noticeIn').value.trim() || '공지가 없어요.'; save(); renderLobby(); } },
   ]);
 };
-$('rescueBtn').onclick = () => { S.bank += 1000 * club().mult; save(); renderWallet(); SFX.chip(6); toast('무료 칩을 받았어요'); renderLobby(); };
+$('rescueBtn').onclick = () => { S.bank += 1000 * club().mult * (vipRank() >= 3 ? 2 : 1); save(); renderWallet(); SFX.chip(6); toast('무료 칩을 받았어요'); renderLobby(); };
 
 /* =================== character select =================== */
 let csPick = null;
@@ -1582,7 +1621,7 @@ function openCharSelect() {
   csPick = S.avatar || CHARS[0].id;
   $('nickInput').value = S.nick;
   $('csGrid').innerHTML = CHARS.map(c => `<button type="button" class="cs-card" data-cid="${c.id}" aria-pressed="${c.id === csPick}">
-      <div class="pic">${avatar(c.id)}</div>
+      <div class="pic">${avatar(c.id)}${premBadge(c.id)}</div>
       <div><h3>${c.name}</h3><div class="ttl">${c.title}</div></div>
       <div class="bio">${c.bio}</div>
       <div class="bars">
@@ -1601,6 +1640,7 @@ $('csGrid').addEventListener('click', e => {
 $('csDone').onclick = () => {
   const nick = $('nickInput').value.trim();
   if (!nick) { toast('닉네임을 입력해 주세요'); return; }
+  if (!canUse(csPick)) { const p = PREMIUM[csPick]; toast(`${CH[csPick].name}은(는) VIP ${VIP[p.tier].name} 이상이거나 골드 ${p.price}로 살 수 있어요`); openShop('char'); return; }
   S.nick = nick; S.avatar = csPick; save(); SFX.chip(4);
   toast(`${CH[csPick].name} 캐릭터로 입장합니다`);
   renderWallet(); show('lobby'); renderLobby();
@@ -2061,6 +2101,7 @@ function recordStats(won) {
     const k = pkey(p), st = S.pstats[k] = S.pstats[k] || { h: 0, v: 0, r: 0, w: 0, sd: 0, net: 0 };
     st.h++; if (p.vpip) st.v++; if (p.pfr) st.r++; if (won.has(p)) st.w++; if (T.reveal && !p.folded) st.sd++; st.net += p.chips - p.startChips;
   });
+  checkLevel();
 }
 function finishHand(html, won) {
   recordStats(won);
@@ -2192,7 +2233,7 @@ const TAGCOLORS = ['#ffffff', '#22d36b', '#e6c300', '#a64dff', '#ff3b3b', '#00e0
 const tagSVG = id => { const t = TAGICONS.find(x => x[0] === id); return t ? `<svg viewBox="0 0 40 40" class="tagic" aria-label="${t[1]}">${t[2]}</svg>` : ''; };
 const pidOf = cid => { let h = 7; for (const ch of cid) h = (h * 31 + ch.charCodeAt(0)) % 8999999; return 1000000 + h; };
 function dailyPool(key, n) { if (!S[key] || S[key].date !== today()) S[key] = { date: today(), left: n }; return S[key]; }
-const freeEmo = () => dailyPool('freeEmo', 30), freeTB = () => dailyPool('freeTB', 15);
+const freeEmo = () => dailyPool('freeEmo', 30 + vipPerk('emo')), freeTB = () => dailyPool('freeTB', 15 + vipPerk('tb'));
 function openThrow(i) { openProfile(i); }
 function openProfile(i) {
   if (!T || !T.seats[i]) return;
@@ -2206,10 +2247,10 @@ function openProfile(i) {
   const style = st.h < 8 ? '분석 중' : st.v / st.h > .45 ? (st.r / st.h > .2 ? '루즈 공격형' : '루즈 수동형') : (st.r / st.h > .14 ? '타이트 공격형' : '타이트 수동형');
   m.innerHTML = `<button type="button" class="pf-x" id="tmClose" aria-label="닫기">×</button>
     <div class="pf2-head"><span class="pf2-av" style="--oc:${tg.color || 'transparent'}">${avatar(p.cid, true)}</span>
-      <div class="pf2-id"><b style="color:${tg.color || '#fff'}">${tagSVG(tg.icon)}${esc(p.name)}</b><span>ID ${pidOf(p.cid + (self ? 'me' : ''))} · ${esc(club().name)}</span><span class="pf2-style">${self ? 'Lv.' + Math.max(1, Math.floor(Math.sqrt(st.h))) : esc(CH[p.cid].title)} · <em>${style}</em></span></div>
+      <div class="pf2-id"><b style="color:${tg.color || '#fff'}">${tagSVG(tg.icon)}${esc(p.name)}</b><span>ID ${pidOf(p.cid + (self ? 'me' : ''))} · ${esc(club().name)}</span><span class="pf2-style">${self ? lvBadge() : esc(CH[p.cid].title)} · <em>${style}</em></span></div>
       ${self ? '' : `<button type="button" class="pf2-ic" id="pfMute" aria-pressed="${!!S.muted[p.cid]}" title="${S.muted[p.cid] ? '채팅 숨김 중' : '채팅 보는 중'}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/>${S.muted[p.cid] ? '<path d="M3 3l18 18" stroke-width="2.2"/>' : '<path d="M8 10h.01M12 10h.01M16 10h.01" stroke-width="3" stroke-linecap="round"/>'}</svg></button>`}</div>
     <div class="pf2-stats"><div><span>핸드</span><b>${fmt(st.h)}</b></div><div><span>VPIP</span><b>${pct(st.v, st.h)}</b></div><div><span>PFR</span><b>${pct(st.r, st.h)}</b></div><div><span>승률</span><b>${pct(st.w, st.h)}</b></div><div><span>손익</span><b class="${st.net >= 0 ? 'up' : 'dn'}">${st.net >= 0 ? '+' : ''}${fmt(st.net)}</b></div></div>
-    ${self ? `<div class="pf-clist pf2-cl">${CHARS.map(c => `<button type="button" data-chg="${c.id}" aria-pressed="${c.id === S.avatar}" title="${c.name}"><span class="mini">${avatar(c.id)}</span></button>`).join('')}</div>`
+    ${self ? `<div class="pf-clist pf2-cl">${CHARS.map(c => `<button type="button" data-chg="${c.id}" aria-pressed="${c.id === S.avatar}" title="${c.name}"><span class="mini">${avatar(c.id)}</span>${premBadge(c.id)}</button>`).join('')}</div>`
       : `<button type="button" class="pf2-tag" id="pfTag"><span>${tg.note ? esc(tg.note) : '태그 · 메모 남기기'}</span>${tagSVG(tg.icon) || '<em>＋</em>'}</button>`}
     <div class="pf2-free"><span>무료 이모티콘 <b>${fe.left}</b></span><span>무료 타임뱅크 <b>${ft.left}</b></span><span class="g">골드 <b>${fmt(S.gold || 0)}</b></span></div>
     <div class="pf2-tabs">${tabs.map(([k, l, a]) => `<button type="button" data-tc="${k}" aria-selected="${k === tmCat}" aria-label="${a}">${l}</button>`).join('')}</div>
@@ -2226,6 +2267,7 @@ function openProfile(i) {
 }
 function changeChar(cid) {
   if (cid === S.avatar) return;
+  if (!canUse(cid)) { const p = PREMIUM[cid]; toast(`${CH[cid].name}은(는) VIP ${VIP[p.tier].name} 이상이거나 골드 ${p.price}로 살 수 있어요`); openShop('char'); return; }
   const old = S.avatar;
   if (T) {
     const other = T.seats.find(q => q && !q.isHuman && q.cid === cid);
@@ -2329,6 +2371,7 @@ $('tbBtn').onclick = () => {
   if (!T || T.toAct !== 0 || T.phase !== 'bet') return;
   if (T.timeBank > 0) { T.timeBank--; toast('타임뱅크 사용 · 20초 추가'); }
   else if (freeTB().left > 0) { freeTB().left--; save(); toast(`무료 타임뱅크 사용 · 남은 ${freeTB().left}회`); }
+  else if (S.tbPack > 0) { S.tbPack--; save(); toast(`타임뱅크 사용 · 보유 ${S.tbPack}개`); }
   else if ((S.gold || 0) >= 5) { S.gold -= 5; save(); renderWallet(); toast('골드 5로 20초 연장'); }
   else { toast('골드가 부족해요. 매일 출석하면 골드를 받아요'); return; }
   T.turnEnd += 20000; T.turnLen += 20000; SFX.level(); render();
@@ -2627,7 +2670,7 @@ function render() {
     $('preRow').querySelector('[data-pre=fold] span').textContent = tc > 0 ? '폴드' : '체크/폴드';
     $('preRow').querySelector('[data-pre=call] span').textContent = tc > 0 ? `콜 ${fmt(Math.min(tc, me.chips))}` : '체크';
     const myTurn = T.phase === 'bet' && T.toAct === 0;
-    $('tbBtn').hidden = !myTurn; $('tbCnt').textContent = T.timeBank + freeTB().left > 0 ? T.timeBank + freeTB().left : '5G';
+    $('tbBtn').hidden = !myTurn; $('tbCnt').textContent = T.timeBank + freeTB().left + S.tbPack > 0 ? T.timeBank + freeTB().left + S.tbPack : '5G';
     const away = !!(T.sitOut || T.autoFold);
     $('backBtn').hidden = !away;
     if (away) $('turnInfo').textContent = T.autoFold ? `자동 폴드 중 (${T.missed || 0}회)` : `대기 중${T.autoSit ? ` · 무응답 ${T.missed || 0}/5` : ''}`;
@@ -2896,6 +2939,88 @@ finishHand = (orig => function (html, won) { orig(html, won);
     const wrap = $('bannerBtns'), b = document.createElement('button'); b.type = 'button'; b.className = 'rabbitbtn'; b.textContent = '래빗 헌트';
     b.onclick = () => { b.disabled = true; rabbitHunt(); }; wrap.insertBefore(b, wrap.firstChild);
   } })(finishHand);
+/* =================== v1.7 shop · VIP · level · premium characters =================== */
+const VIP = {
+  bronze: { name: '브론즈', rank: 1, price: 100, days: 7, color: '#d08a4e', perks: ['무료 타임뱅크 하루 15 → 25회', '브론즈 캐릭터 사용'] },
+  silver: { name: '실버', rank: 2, price: 250, days: 7, color: '#c9d3df', perks: ['무료 타임뱅크 하루 25회', '무료 이모티콘 하루 30 → 60개', '출석 칩 1.5배', '브론즈·실버 캐릭터 사용'] },
+  gold: { name: '골드', rank: 3, price: 500, days: 7, color: '#f5c842', perks: ['무료 타임뱅크 하루 40회', '무료 이모티콘 하루 90개', '출석 칩 2배', '무료 칩 2배', '모든 프리미엄 캐릭터 사용', '테이블 명패 금테'] },
+};
+const PREMIUM = { lea: { tier: 'bronze', price: 150 }, panda: { tier: 'bronze', price: 150 }, zorg: { tier: 'silver', price: 300 }, mummy: { tier: 'silver', price: 300 }, tiger: { tier: 'gold', price: 600 }, shark: { tier: 'gold', price: 600 } };
+const TIER_LETTER = { bronze: 'B', silver: 'S', gold: 'G' };
+S.owned = S.owned || []; S.tbPack = S.tbPack || 0; S.lvSeen = S.lvSeen || 0;
+function vipTier() { return S.vip && S.vip.until >= today() ? S.vip.tier : null; }
+const vipRank = () => (vipTier() ? VIP[vipTier()].rank : 0);
+function canUse(cid) { const p = PREMIUM[cid]; return !p || S.owned.includes(cid) || vipRank() >= VIP[p.tier].rank; }
+function vipDailyMult() { return [1, 1, 1.5, 2][vipRank()]; }
+function vipPerk(k) { const r = vipRank(); return k === 'tb' ? [0, 10, 10, 25][r] : k === 'emo' ? [0, 0, 30, 60][r] : 0; }
+function premBadge(cid) { const p = PREMIUM[cid]; if (!p) return ''; const lock = !canUse(cid); return `<i class="pbadge t-${p.tier}${lock ? ' lock' : ''}" title="${VIP[p.tier].name} 이상 VIP 또는 ${p.price}골드">${lock ? '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="7" rx="1.5" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' : TIER_LETTER[p.tier]}</i>`; }
+function lvInfo() { const h = ((S.pstats || {})._me || { h: 0 }).h, lv = Math.max(1, Math.floor(Math.sqrt(h))), cur = lv * lv, nxt = (lv + 1) * (lv + 1); return { lv, h, pct: Math.round(Math.max(0, h - cur) / (nxt - cur) * 100), need: nxt - h }; }
+function lvBadge() { const L = lvInfo(), t = vipTier(); return `Lv.${L.lv}${t ? ` <b class="vipchip t-${t}">VIP ${VIP[t].name}</b>` : ''}`; }
+function checkLevel() {
+  const L = lvInfo();
+  if (!S.lvSeen) { S.lvSeen = L.lv; return; }
+  if (L.lv > S.lvSeen) { let g = 0; for (let v = S.lvSeen + 1; v <= L.lv; v++) g += 10 + v * 5; S.lvSeen = L.lv; S.gold = (S.gold || 0) + g; save(); renderWallet(); SFX.level(); toast(`레벨 업! Lv.${L.lv} · 골드 +${g}`); }
+}
+const COIN = '<i class="gcoin" aria-hidden="true"></i>';
+const SHOP_ICON = {
+  vip: c => `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="5" fill="${c}"/><rect x="5" y="10" width="38" height="28" rx="5" fill="url(#shg)"/><path d="M14 31l3-11 5 6 2-8 2 8 5-6 3 11z" fill="#1d1408" opacity=".75"/><defs><linearGradient id="shg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>`,
+  chips: n => `<svg viewBox="0 0 48 48" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<ellipse cx="24" cy="${36 - k * 5}" rx="14" ry="5" fill="${['#c8313f', '#2f6fd1', '#2e9a5e', '#1b1b1f'][k % 4]}" stroke="#fff8" stroke-dasharray="3 3"/>`).join('')}</svg>`,
+  tb: `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="15" fill="#e9c46a" stroke="#7a4f12" stroke-width="2.5"/><circle cx="24" cy="26" r="11" fill="#fff8e6"/><path d="M24 18v8l5 4" stroke="#3a2208" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M12 12l5 4M36 12l-5 4" stroke="#7a4f12" stroke-width="3" stroke-linecap="round"/></svg>`,
+};
+let shopTab = 'vip';
+function buy(cost, desc, fn) {
+  if ((S.gold || 0) < cost) { openModal('골드가 부족해요', `<p>${desc}에는 골드 ${cost}가 필요해요. 지금 골드는 ${S.gold || 0}입니다.</p><p>출석 달력과 레벨 업으로 골드를 모을 수 있어요.</p>`, [{ label: '확인', cls: 'primary', fn: () => setTimeout(() => openShop(), 0) }]); return; }
+  openModal('구매 확인', `<p><b>${desc}</b>을(를) 골드 <b style="color:#ffd23a">${cost}</b>로 살까요?</p><p class="muted">남는 골드: ${(S.gold || 0) - cost}</p>`, [
+    { label: '취소', fn: () => setTimeout(() => openShop(), 0) },
+    { label: '구매', cls: 'primary', fn: () => { S.gold -= cost; fn(); save(); renderWallet(); SFX.win(false); setTimeout(() => openShop(), 0); } },
+  ]);
+}
+function openShop(t) {
+  if (t) shopTab = t;
+  const tabs = [['vip', 'VIP'], ['char', '캐릭터'], ['item', '아이템'], ['chips', '칩']];
+  const vt = vipTier(), row = (icon, name, desc, price, id, extra) => `<div class="shrow">${icon}<div class="shtxt"><b>${name}</b><small>${desc}</small></div>${extra || `<button type="button" class="shbuy" data-buy="${id}">${COIN}${price}</button>`}</div>`;
+  let body = '';
+  if (shopTab === 'vip') {
+    body = `<p class="shnote">${vt ? `지금 <b class="vipchip t-${vt}">VIP ${VIP[vt].name}</b> · ${S.vip.until}까지` : 'VIP 카드는 7일 동안 혜택을 줘요. 같은 등급을 다시 사면 기간이 7일 늘어나요.'}</p>` +
+      Object.entries(VIP).map(([k, v]) => row(`<span class="shic">${SHOP_ICON.vip(v.color)}</span>`, `VIP ${v.name} 카드 · 7일`, v.perks.join(' · '), v.price, 'vip:' + k)).join('');
+  } else if (shopTab === 'char') {
+    body = `<p class="shnote">프리미엄 캐릭터는 골드로 영구 구매하거나, 같은 등급 이상의 VIP 기간 동안 쓸 수 있어요.</p>` +
+      Object.entries(PREMIUM).map(([cid, p]) => { const own = S.owned.includes(cid), use = canUse(cid);
+        return row(`<span class="shic av">${avatar(cid)}${premBadge(cid)}</span>`, `${CH[cid].name} <em class="tierlbl t-${p.tier}">${VIP[p.tier].name}</em>`, CH[cid].title + (own ? ' · 보유 중' : use ? ' · VIP로 사용 중' : ''), p.price, 'char:' + cid,
+          own ? `<button type="button" class="shbuy own" data-use="${cid}">${cid === S.avatar ? '사용 중' : '사용'}</button>` : null); }).join('');
+  } else if (shopTab === 'item') {
+    body = row(`<span class="shic">${SHOP_ICON.tb}</span>`, '타임뱅크 10개', `20초 연장을 10번. 무료 횟수를 다 쓴 뒤에 먼저 쓰여요. 보유 ${S.tbPack}개`, 30, 'tb:10') +
+      row(`<span class="shic">${SHOP_ICON.tb}</span>`, '타임뱅크 30개', `10개 묶음보다 20% 싸요. 보유 ${S.tbPack}개`, 72, 'tb:30');
+  } else {
+    const m = club().mult;
+    body = `<p class="shnote">골드를 이 클럽 칩으로 바꿔요. 칩은 지갑으로 들어가요.</p>` + [[20, 10000, 2], [50, 30000, 3], [100, 70000, 4]].map(([g, c, n]) => row(`<span class="shic">${SHOP_ICON.chips(n)}</span>`, `${fmt(c * m)}칩`, g === 100 ? '가장 이득 · 골드당 칩 40% 더' : g === 50 ? '골드당 칩 20% 더' : '기본 교환', g, `chips:${g}:${c * m}`)).join('');
+  }
+  openModal('상점', `<div class="shophead"><span>${lvBadge()}</span><span class="shgold">${COIN}<b>${S.gold || 0}</b></span></div>
+    <div class="cats settabs">${tabs.map(([k, l]) => `<button type="button" data-sh="${k}" aria-selected="${k === shopTab}">${l}</button>`).join('')}</div><div class="shlist">${body}</div>`, [{ label: '닫기', cls: 'primary' }]);
+  const M = $('mBody');
+  M.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { shopTab = b.dataset.sh; SFX.click(); openShop(); });
+  M.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { if (b.dataset.use !== S.avatar) changeChar(b.dataset.use); openShop(); });
+  M.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+    const [kind, a, c] = b.dataset.buy.split(':');
+    if (kind === 'vip') { const v = VIP[a]; buy(v.price, `VIP ${v.name} 카드 7일`, () => {
+      freeTB(); freeEmo();
+      const oldEmo = vipPerk('emo'), oldTb = vipPerk('tb'), same = vipTier() === a, start = same ? new Date(S.vip.until) : new Date();
+      start.setDate(start.getDate() + v.days); S.vip = { tier: a, until: start.toISOString().slice(0, 10) };
+      freeTB().left += Math.max(0, vipPerk('tb') - oldTb); freeEmo().left += Math.max(0, vipPerk('emo') - oldEmo);
+      toast(`VIP ${v.name} · ${S.vip.until}까지`); if (T) render(); }); }
+    else if (kind === 'char') { const p = PREMIUM[a]; buy(p.price, `${CH[a].name} 캐릭터`, () => { S.owned.push(a); toast(`${CH[a].name} 캐릭터를 얻었어요`); }); }
+    else if (kind === 'tb') { const n = +a; buy(n === 10 ? 30 : 72, `타임뱅크 ${n}개`, () => { S.tbPack += n; toast(`타임뱅크 ${n}개 · 보유 ${S.tbPack}개`); if (T) render(); }); }
+    else if (kind === 'chips') { buy(+a, `${fmt(+c)}칩`, () => { S.bank += +c; toast(`칩 ${fmt(+c)}개를 지갑에 넣었어요`); if (!T) renderLobby(); }); }
+  });
+}
+/* keep the current avatar if it became premium; drop a premium avatar whose VIP ran out */
+if (S.avatar && PREMIUM[S.avatar] && !canUse(S.avatar)) { if (!S.vip) S.owned.push(S.avatar); else { S.avatar = 'rose'; setTimeout(() => toast('VIP 기간이 끝나 기본 캐릭터로 바꿨어요'), 600); } }
+if (!S.lvSeen) S.lvSeen = lvInfo().lv;
+$('shopBtn').onclick = () => openShop('vip');
+$('goldBtn').onclick = () => openShop('vip');
+renderWallet = (orig => function () { orig(); const t = vipTier(); $('meBtn').dataset.vip = t || ''; $('meLv').textContent = 'Lv.' + lvInfo().lv; })(renderWallet);
+renderWallet();
+render = (orig => function () { orig(); if (T && seatEls[0]) seatEls[0].classList.toggle('vipgold', vipTier() === 'gold'); })(render);
 window.addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 if (S.refunded) { const r = S.refunded; delete S.refunded; save(); setTimeout(() => toast(`지난번 테이블에 남아 있던 칩 ${fmt(r)}개를 지갑으로 돌려드렸어요`), 400); }
