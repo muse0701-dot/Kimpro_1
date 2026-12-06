@@ -38,7 +38,7 @@ const issues = []; const note = (k, m) => issues.push(k + ': ' + m);
             if (t.includes('리엔트리')) { bs[1].click(); return 'reentry'; }
             if (t.includes('리바이')) { bs[1].click(); return 'rebuy'; }
             if (t.includes('로비로') || t.includes('왕국')) return 'over';
-            bs[bs.length - 1].click(); return 'next';
+            const nb = bs.filter(x => !x.disabled && !x.classList.contains('rabbitbtn')); if (nb.length) { nb[nb.length - 1].click(); return 'next'; } return 'auto';
           }
           const pre = document.getElementById('preRow'); if (!pre.hidden && Math.random() < .05) pre.querySelectorAll('[data-pre]')[Math.floor(Math.random() * 3)].click();
           const f = document.getElementById('foldBtn'), c = document.getElementById('callBtn'), r = document.getElementById('raiseBtn');
