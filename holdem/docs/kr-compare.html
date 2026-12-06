@@ -1,0 +1,207 @@
+<title>마담스 홀덤 국내 앱 비교</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; wide comparison tables scroll in their own box. Felt-and-brass palette from the game. */
+:root {
+  --bg: #f6f2ec; --panel: #fffdf9; --ink: #221a1d; --muted: #6f6266; --line: #e3d9cf;
+  --brass: #9a6a1c; --felt: #7d2636; --ok: #1f7a4c; --no: #a0353f; --warn: #a86a00; --chip: #f1e6d2;
+  --f-display: "Noto Serif KR", "Nanum Myeongjo", serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15101a; --panel: #1f1822; --ink: #f1e9e3; --muted: #b3a6a8; --line: #3a2e36;
+  --brass: #e2b45c; --felt: #c0566a; --ok: #6fcf97; --no: #ff7d88; --warn: #ffc15e; --chip: #2c2129; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15101a; --panel: #1f1822; --ink: #f1e9e3; --muted: #b3a6a8; --line: #3a2e36;
+  --brass: #e2b45c; --felt: #c0566a; --ok: #6fcf97; --no: #ff7d88; --warn: #ffc15e; --chip: #2c2129; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.7 var(--f-body); }
+.wrap { max-width: 800px; margin: 0 auto; padding-block: 40px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+header { display: grid; gap: 12px; }
+.eyebrow { font: 500 12px/1 var(--f-data); letter-spacing: .14em; color: var(--brass); text-transform: uppercase; }
+h1 { font: 800 clamp(26px, 6vw, 38px)/1.25 var(--f-display); margin: 0; text-wrap: balance; }
+h2 { font: 800 22px/1.35 var(--f-display); margin: 0; text-wrap: balance; }
+h3 { font: 700 15.5px/1.4 var(--f-body); margin: 0; }
+p { margin: 0; max-width: 68ch; }
+section { display: grid; gap: 14px; min-width: 0; }
+.muted { color: var(--muted); font-size: 13.5px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.facts span { background: var(--chip); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.facts b { font-family: var(--f-data); font-weight: 500; color: var(--brass); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 700; color: var(--muted); font-size: 12.5px; white-space: nowrap; background: var(--chip); }
+tr:last-child td { border-bottom: 0; }
+td.c { white-space: nowrap; font-weight: 700; }
+.y { color: var(--ok); } .n { color: var(--no); } .w { color: var(--warn); }
+.tag { display: inline-block; font: 500 11px/1 var(--f-data); padding: 3px 7px; border-radius: 4px; color: var(--bg); white-space: nowrap; }
+.tag.fix { background: var(--ok); } .tag.hi { background: var(--no); } .tag.mid { background: var(--warn); } .tag.lo { background: var(--muted); }
+.bugs { display: grid; gap: 12px; }
+.bug { padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 6px; }
+.bug .hd { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.shots { display: flex; flex-wrap: wrap; gap: 16px; }
+.shots figure { margin: 0; display: grid; gap: 6px; }
+.shots img { width: 240px; max-width: 100%; border-radius: 10px; border: 1px solid var(--line); }
+.shots figcaption { font-size: 12.5px; color: var(--muted); }
+ol.prio { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+ol.prio li::marker { font-family: var(--f-data); color: var(--brass); }
+a { color: var(--brass); text-underline-offset: 2px; word-break: break-word; }
+ul.refs { margin: 0; padding-left: 18px; font-size: 12.5px; display: grid; gap: 3px; color: var(--muted); }
+
+td.m { text-align: center; white-space: nowrap; font-weight: 700; }
+td.m.ok { color: var(--ok); } td.m.no { color: var(--no); } td.m.pt { color: var(--warn); } td.m.q { color: var(--muted); font-weight: 500; }
+tr.ours td { background: color-mix(in srgb, var(--chip) 55%, transparent); }
+th.ours { color: var(--brass); }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.card3 { padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 6px; align-content: start; }
+.card3 h3 { font-family: var(--f-display); font-size: 16px; }
+.card3 ul { margin: 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 3px; }
+</style>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Salon Poker Club · v1.9 vs 국내·클럽형 3종</div>
+  <h1>마담스 홀덤 vs 로얄홀덤 · 포커브로스 · 쇼다운 홀덤</h1>
+  <p>한게임 로얄홀덤(NHN), 포커브로스(Thinklean), 피망 쇼다운 홀덤(NEOWIZ)의 게임 모드, 메뉴, 테이블 기능, 설정, 재화·운영 방식, 한국 규제 대응을 조사해 마담스 홀덤 v1.9와 비교했습니다.</p>
+  <div class="facts"><span>비교 항목 <b>38</b></span><span>우리가 앞서거나 대등 <b>17</b></span><span>부족 <b>21</b></span><span>조사일 <b>2026-12-06</b></span></div>
+  <p class="muted">두 한국 앱의 상단 바·설정 세부·베팅 프리셋·테이블 인원은 공개 자료로 확인되지 않아 “?”로 두었습니다. 앱을 직접 실행해 스크린샷으로 확인해야 정확합니다. 블로그 후기 일부는 원고료를 받은 글입니다.</p>
+</header>
+
+<section>
+  <h2>1. 운영 구조 한눈에</h2>
+  <div class="grid3">
+    <div class="card3"><h3>한게임 로얄홀덤</h3><ul><li>운영사가 판을 여는 공개 로비형</li><li>규제상 상대 선택 불가 → 바이인 단위 입장</li><li>모바일 4테이블 + PC 크로스플레이</li><li>HPT 온라인 예선 → 오프라인 본선(총상금 18억)</li><li>레이크백·교환소로 수익 보완</li></ul></div>
+    <div class="card3"><h3>포커브로스</h3><ul><li>클럽 ID로만 가입하는 사설 클럽형</li><li>클럽장이 테이블 개설·옵션 설정</li><li>유니온(클럽 연합)·에이전트가 칩 관리</li><li>다이아 → VIP 카드·소모품·클럽 칩</li><li>테이블 옵션이 가장 많음</li></ul></div>
+    <div class="card3"><h3>피망 쇼다운 홀덤</h3><ul><li>공개 로비형, 3D 연출이 강점</li><li>VIP 1~11 등급(레이크백 최대 30%)</li><li>마린 리워드 시즌 등급, 미션·빙고·패스</li><li>PFGT 대회 연계(11억 보장)</li><li>PC 최대 12테이블</li></ul></div>
+    <div class="card3"><h3>마담스 홀덤 (v1.9)</h3><ul><li>클럽형 + 테이블 자동 착석 하이브리드</li><li>사람끼리 실시간 대전, 새벽에만 AI 보충</li><li>칩 전용(현금 가치 없음), 골드 상점·VIP 7일</li><li>봄팟·런잇·래빗헌트·배드빗 잭팟 보유</li><li>웹 한 파일, 설치 없이 실행</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>2. 기능 비교 매트릭스</h2>
+  <p class="muted">● 있음 · ◐ 일부 · ○ 없음 · ? 미확인</p>
+  <div class="tbl"><table>
+    <thead><tr><th>구분 · 기능</th><th class="ours">마담스</th><th>로얄</th><th>브로스</th><th>쇼다운</th></tr></thead>
+    <tbody>
+      <tr><td colspan="5"><b>게임 모드</b></td></tr>
+      <tr><td>NLH 캐시(링게임)</td><td class="m ok">●</td><td class="m ok">●</td><td class="m ok">●</td><td class="m ok">●</td></tr>
+      <tr><td>사람끼리 실시간 대전</td><td class="m ok">●</td><td class="m ok">●</td><td class="m ok">●</td><td class="m ok">●</td></tr>
+      <tr><td>PLO(오마하)</td><td class="m pt">◐ 엔진만</td><td class="m ok">●</td><td class="m ok">●</td><td class="m ok">●</td></tr>
+      <tr><td>숏덱 · OFC · 리밋</td><td class="m pt">◐ 숏덱 엔진</td><td class="m q">?</td><td class="m ok">●</td><td class="m q">?</td></tr>
+      <tr><td>멀티 테이블 토너먼트(MTT)</td><td class="m no">○</td><td class="m ok">●</td><td class="m ok">●</td><td class="m ok">●</td></tr>
+      <tr><td>싯앤고</td><td class="m pt">◐ AI만</td><td class="m ok">● 랜덤 배수</td><td class="m ok">● Spin-It</td><td class="m ok">● 잭팟</td></tr>
+      <tr><td>바운티(KO 현상금)</td><td class="m no">○</td><td class="m ok">●</td><td class="m q">?</td><td class="m ok">●</td></tr>
+      <tr><td>AOF</td><td class="m pt">◐ AI만</td><td class="m q">?</td><td class="m ok">●</td><td class="m ok">●</td></tr>
+      <tr><td>여러 테이블 동시</td><td class="m no">○</td><td class="m ok">● 4</td><td class="m q">?</td><td class="m ok">● 4 / PC 12</td></tr>
+      <tr><td colspan="5"><b>테이블 기능</b></td></tr>
+      <tr><td>런 잇 트와이스</td><td class="m ok">●</td><td class="m no">○ 요청 중</td><td class="m ok">● 1~3회</td><td class="m q">?</td></tr>
+      <tr><td>래빗 헌트</td><td class="m ok">●</td><td class="m no">○ 요청 중</td><td class="m ok">●</td><td class="m q">?</td></tr>
+      <tr><td>봄팟</td><td class="m ok">●</td><td class="m q">?</td><td class="m ok">●</td><td class="m q">?</td></tr>
+      <tr><td>배드빗 잭팟</td><td class="m ok">●</td><td class="m pt">◐ 레이크백 잭팟</td><td class="m ok">●</td><td class="m q">?</td></tr>
+      <tr><td>인슈어런스 · 스트래들</td><td class="m no">○</td><td class="m no">○ / ?</td><td class="m ok">●</td><td class="m q">?</td></tr>
+      <tr><td>카드 쪼기</td><td class="m pt">◐ 2D</td><td class="m ok">● 3D</td><td class="m q">?</td><td class="m ok">● 3D</td></tr>
+      <tr><td>족보·승률 실시간 표시</td><td class="m ok">● 강도 막대·올인 승률</td><td class="m q">?</td><td class="m q">?</td><td class="m ok">● 족보·포켓 등급</td></tr>
+      <tr><td>베팅 프리셋 · 추천</td><td class="m pt">◐ 프리셋</td><td class="m ok">● 스마트 베팅</td><td class="m q">?</td><td class="m q">?</td></tr>
+      <tr><td>타임뱅크</td><td class="m ok">● 무료·골드·묶음</td><td class="m ok">● 타임칩</td><td class="m ok">● 유료·VIP</td><td class="m ok">● 타임칩</td></tr>
+      <tr><td>핸드 기록 · 리플레이</td><td class="m ok">● 30핸드</td><td class="m pt">◐ 대회 이력</td><td class="m ok">● + 메일</td><td class="m ok">●</td></tr>
+      <tr><td>상대 메모·색 태그</td><td class="m ok">●</td><td class="m ok">●</td><td class="m ok">●</td><td class="m ok">● 100명</td></tr>
+      <tr><td>채팅</td><td class="m pt">◐ 문구 7종</td><td class="m q">?</td><td class="m ok">● 텍스트·음성</td><td class="m no">○ 추정</td></tr>
+      <tr><td>이모티콘 · 던지기</td><td class="m ok">●</td><td class="m q">?</td><td class="m ok">●</td><td class="m ok">●</td></tr>
+      <tr><td>관전 · 자리 이동</td><td class="m no">○</td><td class="m q">?</td><td class="m ok">● 관전자 목록</td><td class="m q">?</td></tr>
+      <tr><td>연결 끊김 보호</td><td class="m pt">◐ 방장 교체</td><td class="m q">?</td><td class="m ok">● 60초</td><td class="m ok">● 다이 처리</td></tr>
+      <tr><td colspan="5"><b>로비 · 메뉴 · 설정</b></td></tr>
+      <tr><td>클럽 · 사설 테이블</td><td class="m ok">●</td><td class="m q">?</td><td class="m ok">● 핵심</td><td class="m q">?</td></tr>
+      <tr><td>출석 보상 · 룰렛</td><td class="m ok">●</td><td class="m q">?</td><td class="m ok">● 출석·럭키드로우</td><td class="m ok">● 타임 보너스·출석 패스</td></tr>
+      <tr><td>미션 · 빙고 · 패스</td><td class="m no">○</td><td class="m q">?</td><td class="m q">?</td><td class="m ok">●</td></tr>
+      <tr><td>랭킹</td><td class="m pt">◐ 클럽 랭킹</td><td class="m q">?</td><td class="m q">?</td><td class="m ok">● 하단 탭</td></tr>
+      <tr><td>우편함</td><td class="m no">○</td><td class="m q">?</td><td class="m ok">●</td><td class="m q">?</td></tr>
+      <tr><td>상점 · VIP</td><td class="m ok">● 골드·7일 카드</td><td class="m q">?</td><td class="m ok">● 다이아·기간제 카드</td><td class="m ok">● VIP 1~11</td></tr>
+      <tr><td>시즌 등급 · 레이크백</td><td class="m no">○</td><td class="m ok">● 레이크백</td><td class="m pt">◐ 에이전트</td><td class="m ok">● 마린 리워드</td></tr>
+      <tr><td>테마 설정(테이블·카드·버튼)</td><td class="m pt">◐ 펠트·카드 뒷면</td><td class="m q">?</td><td class="m ok">● 게임별 테마</td><td class="m q">?</td></tr>
+      <tr><td>튜토리얼</td><td class="m pt">◐ 규칙·족보 안내</td><td class="m q">?</td><td class="m q">?</td><td class="m ok">●</td></tr>
+      <tr><td>공식 대회 · 리그</td><td class="m no">○</td><td class="m ok">● HPT</td><td class="m no">○</td><td class="m ok">● PFGT</td></tr>
+      <tr><td colspan="5"><b>운영 · 신뢰</b></td></tr>
+      <tr><td>RNG(카드 섞기) 인증</td><td class="m no">○</td><td class="m ok">● GLI</td><td class="m ok">● 3중 인증</td><td class="m ok">● GLI</td></tr>
+      <tr><td>담합 방지(IP·위치·패턴)</td><td class="m no">○</td><td class="m q">?</td><td class="m ok">● GPS·IP·사진 인증</td><td class="m ok">● 근접 IP·패턴 분석</td></tr>
+      <tr><td>신고 · 고객센터</td><td class="m no">○</td><td class="m ok">● 전화·1:1</td><td class="m ok">● 이메일 24/7</td><td class="m ok">● 전화·1:1</td></tr>
+      <tr><td>자기 이용 제한(손실·시간)</td><td class="m no">○</td><td class="m ok">●</td><td class="m no">○</td><td class="m ok">● 셀프케어</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>3. 부족한 부분과 보완 방법</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>부족한 점</th><th>경쟁 앱 방식</th><th>보완안</th><th>우선</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>일일 미션·빙고·시즌 패스</b></td><td>쇼다운: 일일·주간·돌발 미션, 빙고, 이벤트 패스, 마린 리워드 시즌 등급</td><td>일일 미션 3개 + 주간 미션 + 시즌 등급(핸드 수·승리로 포인트). 보상은 골드·칩</td><td><span class="tag hi">높음</span></td></tr>
+      <tr><td>2</td><td><b>싯앤고·AOF 온라인 대전</b></td><td>세 앱 모두 사람끼리 토너먼트</td><td>v1.9 온라인 구조를 싯앤고에 확장(6명 모이면 시작, 새벽엔 AI 보충). 랜덤 상금 배수 연출 추가</td><td><span class="tag hi">높음</span></td></tr>
+      <tr><td>3</td><td><b>우편함·공지</b></td><td>브로스: 로비 하단 우편함</td><td>상단 바에 우편함. 레벨 업·VIP 만료·이벤트 보상을 우편으로 받기</td><td><span class="tag hi">높음</span></td></tr>
+      <tr><td>4</td><td><b>오마하(PLO) 로비 복귀</b></td><td>세 앱 모두 PLO 제공</td><td>엔진은 이미 있음. 로비 필터와 온라인 테이블에 추가</td><td><span class="tag mid">중간</span></td></tr>
+      <tr><td>5</td><td><b>3D 카드 쪼기 연출</b></td><td>로얄·쇼다운 3D 패쪼기가 대표 연출로 호평</td><td>지금 2D 쪼기를 원근감·모서리 말림·광택이 있는 3D로 개선</td><td><span class="tag mid">중간</span></td></tr>
+      <tr><td>6</td><td><b>관전·자리 이동</b></td><td>브로스 관전자 목록</td><td>빈 자리 눌러 이동, 앉지 않고 보기(관전)</td><td><span class="tag mid">중간</span></td></tr>
+      <tr><td>7</td><td><b>스마트 베팅 추천</b></td><td>로얄: 내 베팅 패턴으로 크기 추천(2026-11)</td><td>내 기록의 평균 베팅 크기와 핸드 강도로 추천 버튼 1개 추가</td><td><span class="tag mid">중간</span></td></tr>
+      <tr><td>8</td><td><b>랭킹 탭 강화</b></td><td>쇼다운: 하단 탭 랭킹 + 시즌 보상</td><td>클럽 랭킹 외에 전체·주간 랭킹(온라인 db 필요)</td><td><span class="tag mid">중간</span></td></tr>
+      <tr><td>9</td><td><b>MTT·바운티</b></td><td>세 앱 모두 대규모 토너먼트</td><td>온라인 인원이 모이면 정해진 시각 MTT. 인원이 적은 초기엔 보류</td><td><span class="tag lo">낮음</span></td></tr>
+      <tr><td>10</td><td><b>인슈어런스·스트래들</b></td><td>브로스 테이블 옵션</td><td>테이블 만들기 옵션으로 추가. 승률 계산은 이미 있음</td><td><span class="tag lo">낮음</span></td></tr>
+      <tr><td>11</td><td><b>여러 테이블 동시</b></td><td>로얄·쇼다운 모바일 4개</td><td>온라인 사용자가 늘어난 뒤 검토</td><td><span class="tag lo">낮음</span></td></tr>
+      <tr><td>12</td><td><b>신뢰 장치</b></td><td>RNG 인증 마크, 신고, 담합 차단</td><td>카드 섞기 방식 공개 안내, 플레이어 신고 버튼, 같은 기기 중복 착석 차단</td><td><span class="tag mid">중간</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>4. 우리가 앞서는 점</h2>
+  <ul>
+    <li><b>런 잇 트와이스·래빗 헌트</b>: 로얄홀덤 이용자들이 지금도 요청하는 기능인데 우리는 이미 있습니다.</li>
+    <li><b>핸드 강도 막대·올인 승률 %</b>: 실시간 승률을 숫자로 보여 주는 것은 비교 대상 중 우리뿐입니다(쇼다운은 족보 표시).</li>
+    <li><b>설치 없이 웹으로 바로 실행</b>: 쇼다운 836MB, 로얄 259MB 앱 대비 가볍습니다.</li>
+    <li><b>새벽 AI 보충</b>: 사람이 적은 시간에도 테이블이 비지 않습니다.</li>
+    <li><b>캐릭터 21명 + 프리미엄 6명</b>, 성향 아이콘·색 태그, 던지기 아이템.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>5. 한국 규제 체크 (유료 판매를 할 경우)</h2>
+  <p>지금 마담스 홀덤은 현금 결제가 없는 <b>칩 전용 무료 게임</b>이라 웹보드 규제의 결제·베팅 한도 조항은 해당되지 않습니다. 다만 골드·VIP를 <b>실제 돈으로 팔기 시작하면</b> 게임산업법 시행령 별표2 제8호가 적용되므로 아래를 미리 설계해 두어야 합니다.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>규제</th><th>내용 (2026-12)</th><th>마담스 현재</th><th>대응</th></tr></thead>
+    <tbody>
+      <tr><td>월 구매 한도</td><td>1인 월 100만원(모든 계정 합산)</td><td class="m q">해당 없음</td><td>유료화 시 결제 누계 관리</td></tr>
+      <tr><td>1회 베팅 한도</td><td>월 한도의 1/10 = 10만원 상당</td><td class="m q">해당 없음</td><td>칩·원화 환산 기준 정하고 판당 상한</td></tr>
+      <tr><td>손실 한도 자가 설정</td><td>이용자가 직접 설정, 초과 시 이용 제한(한게임·네오위즈 6시간)</td><td class="m no">○</td><td>설정에 “하루 손실 한도” 추가 권장</td></tr>
+      <tr><td>상대 선택 금지</td><td>원칙 금지(무료·소액판 예외)</td><td class="m pt">◐ 테이블은 골라 앉음</td><td>유료화 시 자동 착석만 허용</td></tr>
+      <tr><td>자동 진행 금지</td><td>자동 베팅 등 금지</td><td class="m pt">◐ 사전 행동 “무조건 콜”</td><td>유료화 시 “무조건 콜” 재검토</td></tr>
+      <tr><td>게임머니 이체 금지</td><td>칩 선물·송금 금지</td><td class="m ok">● 송금 없음</td><td>유지</td></tr>
+      <tr><td>연령 · 본인인증</td><td>만 19세 이상, 연 1회 본인인증</td><td class="m no">○</td><td>유료화·국내 출시 시 필수</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">국내 앱스토어 출시 전에는 게임물관리위원회 등급분류가 필요합니다. 정확한 적용 범위는 출시 전에 전문가 확인을 권합니다.</p>
+</section>
+
+<section>
+  <h2>추천 다음 작업</h2>
+  <ol class="prio">
+    <li><b>일일 미션 + 우편함</b> — 매일 들어올 이유. 쇼다운의 미션·빙고 방식.</li>
+    <li><b>싯앤고 온라인 대전</b> — v1.9 구조 확장. 랜덤 상금 배수 연출(로얄·브로스 방식).</li>
+    <li><b>3D 카드 쪼기 + 오마하 로비</b> — 두 한국 앱의 대표 연출과 종목.</li>
+    <li><b>신고 버튼·하루 손실 한도 설정</b> — 신뢰와 규제 대비.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>출처</h2>
+  <ul class="refs">
+    <li><a href="https://play.google.com/store/apps/details?hl=ko&amp;id=com.nhn.AApoker" target="_blank" rel="noopener">한게임 로얄홀덤 · Google Play</a> · <a href="https://apps.apple.com/kr/app/%ED%95%9C%EA%B2%8C%EC%9E%84-%EB%A1%9C%EC%96%84%ED%99%80%EB%8D%A4/id6443477650" target="_blank" rel="noopener">App Store</a></li>
+    <li><a href="https://namu.wiki/w/%EB%A1%9C%EC%96%84%ED%99%80%EB%8D%A4" target="_blank" rel="noopener">로얄홀덤 (나무위키)</a> · <a href="https://inside.nhn.com/news/815" target="_blank" rel="noopener">NHN 리뉴얼 보도자료</a> · <a href="https://inside.nhn.com/news/993" target="_blank" rel="noopener">HPT 7회</a></li>
+    <li><a href="https://www.pokergosu.com/notice/100480095?page=1" target="_blank" rel="noopener">로얄홀덤 스마트 베팅 공지 (포커고수)</a> · <a href="https://www.pokergosu.com/notice/100379293" target="_blank" rel="noopener">이용자 요청 공지</a></li>
+    <li><a href="https://pokerbros.net/en/faq" target="_blank" rel="noopener">PokerBros 공식 FAQ</a> · <a href="https://www.pokerbros.net/en/blog/treat-yourself-with-pokerbros-vip-cards" target="_blank" rel="noopener">VIP 카드</a> · <a href="https://professionalrakeback.com/poker-bros-app-review" target="_blank" rel="noopener">앱 리뷰</a></li>
+    <li><a href="https://play.google.com/store/apps/details?hl=ko&amp;id=com.neowiz.games.pmang.holdem.poker" target="_blank" rel="noopener">피망 쇼다운 홀덤 · Google Play</a> · <a href="https://www.neowiz.com/kr/media/press-release-detail/3425" target="_blank" rel="noopener">PC 버전 보도자료</a> · <a href="https://www.pmang.com/notice/view/6305?category=GOSTOP&amp;page=95&amp;searchType=NONE&amp;searchValue=" target="_blank" rel="noopener">마린 리워드 공지</a></li>
+    <li><a href="https://www.pokergosu.com/notice/100236288" target="_blank" rel="noopener">쇼다운 핸드 히스토리 업데이트 (포커고수)</a> · <a href="https://blog.naver.com/PostView.naver?blogId=kimju0406&amp;logNo=224483254335&amp;redirect=Dlog" target="_blank" rel="noopener">쇼다운 VIP·PFGT 후기</a></li>
+    <li><a href="https://eventzone.hangame.com/events/common/gamelaw-notice" target="_blank" rel="noopener">한게임 웹보드 규제 안내</a> · <a href="https://www.fnnews.com/news/202602051528491839" target="_blank" rel="noopener">2026 규제 개정 (파이낸셜뉴스)</a> · <a href="https://www.inews24.com/view/1498533" target="_blank" rel="noopener">이용자 보호 방안 (아이뉴스24)</a></li>
+    <li><a href="https://law.go.kr/LSW/lsRvsRsnListP.do?chrClsCd=010102&amp;lsId=010307" target="_blank" rel="noopener">게임산업법 시행령 개정 이유 (국가법령정보센터)</a></li>
+  </ul>
+  <p class="muted">조사는 무료 검색 도구로 했습니다. 로얄홀덤 공식 ‘게임 방법·FAQ’ 탭은 화면에서만 그려져 읽히지 않아, 두 한국 앱의 화면 배치 세부는 미확인으로 남겼습니다.</p>
+</section>
+</div>
