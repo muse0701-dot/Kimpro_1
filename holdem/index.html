@@ -861,6 +861,9 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
 @keyframes tbpulse { 50% { opacity: .55; } }
 .tbclock .tbcnt { position: absolute; left: 34px; top: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: grid; place-items: center; font: 800 10px/1 var(--font-num); font-style: normal; color: #2a1a00; background: linear-gradient(180deg, #fff3c4, #f2c75c); border: 1px solid #7a4f12; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
 @container (max-height: 560px) { .tbclock .tbcnt { left: 26px; } .tbclock .tbsec { top: 41px; width: 52px; font-size: 13px; } }
+/* ===== v1.9 online ===== */
+.room .onl { display: inline-block; margin-top: 4px; font: 700 10.5px/1.2 var(--font-num); color: var(--muted); }
+.room .onl.live { color: #6fcf97; } .room .onl.ai { color: #c9a25a; }
 </style>
 
 <div class="app" id="app" data-felt="burgundy">
@@ -997,7 +1000,7 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
         <button type="button" data-sm="vib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/></svg><span>진동</span><i class="sw" id="swVib"></i></button>
         <button type="button" data-sm="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>공유하기</span><em>›</em></button>
         <button type="button" data-sm="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 12h10M16 8l4 4-4 4"/><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/></svg><span>종료</span><em>›</em></button>
-        <p class="ver">살롱 포커 클럽 · 버전 1.8</p>
+        <p class="ver">살롱 포커 클럽 · 버전 1.9</p>
       </nav>
       <div class="sm-dim" id="smDim"></div>
     </div>
@@ -1886,14 +1889,14 @@ function maxTo(p) { const all = p.street + p.chips; if (MODES[T.mode].limit !== 
 function startHand() {
   clearTimer();
   if (T.kind !== 'sng') {
-    for (let i = 1; i < NS; i++) { const p = T.seats[i]; if (p && p.chips <= 0) { log(`${p.name} 칩을 모두 잃고 퇴장`); T.seats[i] = null; } }
+    for (let i = 1; i < NS; i++) { const p = T.seats[i]; if (p && p.chips <= 0 && !p.remote) { log(`${p.name} 칩을 모두 잃고 퇴장`); T.seats[i] = null; } }
     const empty = [1, 2, 3, 4, 5, 6, 7, 8].filter(i => !T.seats[i]);
-    if (empty.length && (8 - empty.length < 3 || Math.random() < 0.3)) {
+    if (empty.length && !T.online && (8 - empty.length < 3 || Math.random() < 0.3)) {
       const seated = new Set(T.seats.filter(Boolean).map(p => p.cid));
       const m = pick(others().filter(x => !seated.has(x.cid)));
       if (m) { const si = pick(empty); T.seats[si] = mkPlayer(m.cid, false, aiStack(T.bb)); log(`${CH[m.cid].name} 착석 (${fmt(T.seats[si].chips)})`); }
     }
-    if (T.seats[0].chips <= 0) return ringBust();
+    if (T.seats[0].chips <= 0 && !T.online) return ringBust();
   } else {
     const newlyOut = T.seats.filter(p => p && !p.out && p.chips <= 0).sort((a, b) => b.startChips - a.startChips);
     newlyOut.forEach(p => { p.out = true; });
@@ -2029,7 +2032,7 @@ function act(i, type, raiseTo, auto) {
 }
 
 function aiAct(i) {
-  if (!T || T.phase !== 'bet' || T.toAct !== i) return;
+  if (!T || T.phase !== 'bet' || T.toAct !== i || (T.seats[i] && T.seats[i].remote)) return;
   const p = T.seats[i], st = p.style;
   const toCall = Math.min(T.curBet - p.street, p.chips), pot = potTotal();
   const opps = T.seats.filter(q => q && q !== p && !q.out && !q.folded).length;
@@ -2104,7 +2107,7 @@ const pkey = p => p.isHuman ? '_me' : p.cid;
 function recordStats(won) {
   S.pstats = S.pstats || {};
   T.seats.forEach(p => {
-    if (!p || !p.hole.length || p.sitting) return;
+    if (!p || !p.hole.length || p.sitting || p.remote) return;
     const k = pkey(p), st = S.pstats[k] = S.pstats[k] || { h: 0, v: 0, r: 0, w: 0, sd: 0, net: 0 };
     st.h++; if (p.vpip) st.v++; if (p.pfr) st.r++; if (won.has(p)) st.w++; if (T.reveal && !p.folded) st.sd++; st.net += p.chips - p.startChips;
   });
@@ -2125,7 +2128,7 @@ function finishHand(html, won) {
   else if (!me.folded && T.reveal) SFX.lose(); else SFX.chip(8, .2);
   if (T.kind !== 'sng') {
     const c = club();
-    T.seats.forEach(p => { if (p && !p.isHuman) { const m = c.members.find(x => x.cid === p.cid); if (m) m.chips = Math.max(0, m.chips + p.chips - p.startChips); } });
+    T.seats.forEach(p => { if (p && !p.isHuman && !p.remote) { const m = c.members.find(x => x.cid === p.cid); if (m) m.chips = Math.max(0, m.chips + p.chips - p.startChips); } });
   }
   save();
   T.potShown = total;
@@ -2133,9 +2136,9 @@ function finishHand(html, won) {
   for (const [p, amt] of won) flyFromPot(T.seats.indexOf(p), Math.min(10, 4 + Math.floor(amt / T.bb / 4)));
   sched(() => { T.potShown = 0; $('pot').textContent = '0'; renderPotStack(0); $('potBox').style.visibility = 'hidden'; $('potBox').querySelector('.pot').style.visibility = 'hidden'; }, 650);
   for (const [p, amt] of won) { const el = seatEls[T.seats.indexOf(p)]; if (el) { const f = document.createElement('div'); f.className = 'winfloat'; f.textContent = `+${fmt(amt)}`; el.appendChild(f); setTimeout(() => f.remove(), 1900); } }
-  if (Math.random() < .12) { const losers = T.seats.map((q, i) => [q, i]).filter(([q, i]) => q && !q.isHuman && !won.has(q) && q.total > T.bb * 3); const w = [...won.keys()][0];
+  if (Math.random() < .12) { const losers = T.seats.map((q, i) => [q, i]).filter(([q, i]) => q && !q.isHuman && !q.remote && !won.has(q) && q.total > T.bb * 3); const w = [...won.keys()][0];
     if (losers.length && w) { const [, li] = pick(losers); sched(() => { if (T && T.seats[li]) throwItem(li, T.seats.indexOf(w), pick(ATTACK)); }, 900); } }
-  const ai = [...won.keys()].filter(p => !p.isHuman);
+  const ai = [...won.keys()].filter(p => !p.isHuman && !p.remote);
   if (ai.length && Math.random() < .55) { const p = ai[0]; sched(() => say(T.seats.indexOf(p), pick(CH[p.cid].lines)), 500); }
   sched(() => { if (T && T.phase === 'result') startHand(); }, S.opt.fast ? 2600 : 4600);
 }
@@ -3029,6 +3032,321 @@ $('goldBtn').onclick = () => openShop('vip');
 renderWallet = (orig => function () { orig(); const t = vipTier(); $('meBtn').dataset.vip = t || ''; $('meLv').textContent = 'Lv.' + lvInfo().lv; })(renderWallet);
 renderWallet();
 render = (orig => function () { orig(); if (T && seatEls[0]) seatEls[0].classList.toggle('vipgold', vipTier() === 'gold'); })(render);
+/* =================== v1.9 online play: people first, AI only at dawn =================== */
+// One player's page (the earliest to sit) runs the hand and broadcasts the table; the others send actions.
+// Hole cards travel AES-GCM encrypted with a key each player shares with the host (ECDH P-256).
+const NET = { room: null, tbl: null, host: false, hostPeer: null, me: null, since: Date.now(), last: null, seatedOnce: false, pend: 0, keys: null, pub: null, kc: new Map(), hx: {}, hxHand: -1, holes: { h: -1, cards: null }, bTimer: 0, rbSeen: {}, cfg0: null };
+const DAWN_FROM = 2, DAWN_TO = 7, DAWN_SEATS = 6;
+const isDawn = () => { const h = new Date().getHours(); return h >= DAWN_FROM && h < DAWN_TO; };
+const tableKey = cfg => ('h-' + club().id + '-' + cfg.id).toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 48);
+const netNick = v => String(v || '플레이어').replace(/[\u0000-\u001f<>&"']/g, '').slice(0, 10) || '플레이어';
+const humansIn = () => T.seats.filter(p => p && (p.isHuman || (p.remote && !p.gone))).length;
+const b64 = u8 => btoa(String.fromCharCode(...u8)), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function netKeys() {
+  if (NET.keys) return;
+  NET.keys = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+  const j = await crypto.subtle.exportKey('jwk', NET.keys.publicKey); NET.pub = { x: j.x, y: j.y };
+}
+async function netShared(pub) {
+  if (!pub || typeof pub.x !== 'string' || typeof pub.y !== 'string') return null;
+  if (NET.kc.has(pub.x)) return NET.kc.get(pub.x);
+  const k = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y, ext: true }, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const key = await crypto.subtle.deriveKey({ name: 'ECDH', public: k }, NET.keys.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  NET.kc.set(pub.x, key); return key;
+}
+const players = () => (NET.tbl ? NET.tbl.peers().filter(p => p.kind === 'viewer' && p.presence && p.presence.p === 1) : []);
+const presOf = peer => { const p = NET.tbl && NET.tbl.peers().find(x => x.peer === peer); return p ? p.presence : null; };
+/* ---------- lobby: who is at which table ---------- */
+(async () => {
+  try {
+    const room = window.claude && window.claude.use ? await window.claude.use('room') : null;
+    if (!room) return;
+    NET.room = room; room.presence({ nick: netNick(S.nick), at: null }).catch(() => {});
+    room.onPeers(() => { if (!T && !$('lobby').hidden) annotateRooms(); }, () => {});
+    if (!T && !$('lobby').hidden) renderLobby();
+  } catch (e) { /* single-player page */ }
+})();
+function annotateRooms() {
+  document.querySelectorAll('[data-ring]').forEach(b => {
+    const cfg = getTable(b.dataset.ring); if (!cfg) return;
+    let tag = b.querySelector('.onl'); if (!tag) { tag = document.createElement('span'); tag.className = 'onl'; b.appendChild(tag); }
+    if (cfg.game !== 'holdem') { tag.textContent = 'AI 연습'; tag.className = 'onl ai'; return; }
+    if (!NET.room) { tag.textContent = '오프라인 · AI 연습'; tag.className = 'onl ai'; return; }
+    const n = NET.room.peers().filter(p => p.presence && p.presence.at === tableKey(cfg)).length;
+    tag.textContent = n ? `● ${n}명 접속 중` : isDawn() ? '새벽 · AI와 대기' : '● 접속자 없음'; tag.className = 'onl' + (n ? ' live' : '');
+  });
+}
+renderLobby = (orig => function () { orig(); annotateRooms(); })(renderLobby);
+/* ---------- entering an online table ---------- */
+openRing = (orig => function (cfg0, buyin) {
+  if (!NET.room || cfg0.game !== 'holdem') { if (cfg0.game === 'holdem' && !NET.room) toast('온라인에 연결되지 않아 AI 연습 모드로 앉아요'); return orig(cfg0, buyin); }
+  openOnline(cfg0, buyin);
+})(openRing);
+async function openOnline(cfg0, buyin) {
+  const cfg = scaled(cfg0);
+  GEN++; S.bank -= buyin; S.stats.net -= buyin; save(); renderWallet();
+  T = baseTable({ kind: 'ring', cfg, mode: cfg.mode, sb: cfg.sb, bb: cfg.bb, minRaise: cfg.bb, online: true });
+  T.seats[0] = mkPlayer(S.avatar, true, buyin);
+  Object.assign(NET, { host: false, hostPeer: null, me: null, since: Date.now(), last: null, seatedOnce: false, pend: 0, hx: {}, hxHand: -1, holes: { h: -1, cards: null }, rbSeen: {}, cfg0 });
+  enterTableView(); log(`${club().name} · ${cfg.name} 온라인 입장 (바이인 ${fmt(buyin)})`, 'h'); SFX.chip(5);
+  const key = tableKey(cfg0), myT = T;
+  NET.room.presence({ nick: netNick(S.nick), at: key }).catch(() => {});
+  try { await netKeys(); NET.tbl = await NET.room.join(key); } catch (e) { NET.tbl = null; }
+  if (T !== myT) return;
+  if (!NET.tbl) { T.online = false; toast('온라인 테이블에 들어가지 못해 AI 연습 모드로 바꿔요'); sched(startHand, 600); return; }
+  const t = NET.tbl;
+  t.presence({ p: 1, nick: netNick(S.nick), cid: S.avatar, buy: buyin, since: NET.since, pk: NET.pub, so: 0, rb: 0 }).catch(() => {});
+  t.onPeers(onNetPeers, () => {});
+  t.on('st', onNetState, () => {}); t.on('act', onNetAct, () => {}); t.on('tb', onNetTb, () => {}); t.on('say', onNetSay, () => {}); t.on('bye', m => onNetGone(m.peer), () => {});
+  render(); sched(electHost, 1600);
+}
+function onNetPeers(ch) {
+  if (!T || !T.online) return;
+  const me = ch.peers.find(p => p.isMe && p.sameTab); if (me) NET.me = me.peer;
+  ch.left.forEach(p => onNetGone(p.peer));
+  if (NET.hostPeer || ch.left.length) electHost();
+  if (NET.host) netSyncSeats();
+}
+function electHost() {
+  if (!T || !T.online || !NET.tbl) return;
+  const ps = players().slice().sort((a, b) => ((a.presence.since || 0) - (b.presence.since || 0)) || (a.peer < b.peer ? -1 : 1));
+  const h = ps.length ? ps[0].peer : null;
+  if (!NET.me) { const m = NET.tbl.peers().find(p => p.isMe && p.sameTab); if (m) NET.me = m.peer; }
+  if (h === NET.hostPeer) return;
+  NET.hostPeer = h;
+  if (h && h === NET.me) becomeHost(); else NET.host = false;
+  render();
+}
+/* ---------- host ---------- */
+function becomeHost() {
+  NET.host = true;
+  const L = NET.last;
+  if (L && L.s) {
+    // rebuild the table from the last broadcast; a hand cut short goes back to everyone's start-of-hand stacks
+    const mine = L.s.findIndex(x => x && x.pr === NET.me), live = new Set(players().map(p => p.peer)), mid = !['result', 'idle'].includes(L.ph);
+    const seats = Array(NS).fill(null);
+    L.s.forEach((x, i) => {
+      if (!x || x.ai || (x.pr !== NET.me && !live.has(x.pr))) return;
+      const j = mine >= 0 ? (i - mine + NS) % NS : i;
+      if (x.pr === NET.me) { seats[0] = T.seats[0]; seats[0].chips = mid ? x.sc : x.ch; return; }
+      const pr = presOf(x.pr) || {};
+      seats[j] = Object.assign(mkPlayer(CH[pr.cid] ? pr.cid : x.c, false, mid ? x.sc : x.ch), { remote: x.pr, name: netNick(pr.nick || x.n), pk: pr.pk });
+    });
+    if (seats[0]) { T.seats = seats; T.handNo = L.h; T.dealer = mine >= 0 && L.d >= 0 ? (L.d - mine + NS) % NS : -1; }
+    if (mid) toast('방장이 바뀌어 진행 중이던 핸드는 무효 처리했어요');
+  }
+  T.phase = 'idle'; T.toAct = -1; clearTimer(); netSyncSeats(); netMaybeStart();
+}
+function netSyncSeats() {
+  if (!NET.host || !T) return;
+  const ps = players().filter(p => p.peer !== NET.me);
+  ps.forEach(pp => {
+    const pr = pp.presence; let seat = T.seats.find(q => q && q.remote === pp.peer);
+    if (!seat) {
+      const free = [4, 5, 2, 7, 3, 6, 1, 8].find(i => !T.seats[i]);
+      if (free == null) { const ai = T.seats.findIndex((q, i) => i && q && !q.remote && !q.isHuman && (T.phase === 'idle' || T.phase === 'result' || q.folded)); if (ai < 0) return; T.seats[ai] = null; return netSyncSeats(); }
+      seat = T.seats[free] = Object.assign(mkPlayer(CH[pr.cid] ? pr.cid : 'rose', false, Math.max(0, +pr.buy || 0)), { remote: pp.peer, name: netNick(pr.nick), pk: pr.pk });
+      if (['bet', 'collect', 'runout'].includes(T.phase)) { seat.folded = true; seat.sitting = true; seat.joinNext = true; }
+      NET.rbSeen[pp.peer] = pr.rb || 0; log(`${seat.name} 착석 (${fmt(seat.chips)})`); toast(`${seat.name} 님이 입장했어요`);
+    }
+    seat.so = !!pr.so; seat.pk = pr.pk;
+    if ((pr.rb || 0) > (NET.rbSeen[pp.peer] || 0)) { NET.rbSeen[pp.peer] = pr.rb; seat.pendTop = (seat.pendTop || 0) + Math.max(0, +pr.top || 0); }
+  });
+  render(); netMaybeStart();
+}
+function onNetGone(peer) {
+  if (!T || !T.online) return;
+  if (NET.host) { const i = T.seats.findIndex(q => q && q.remote === peer); if (i > 0) { const p = T.seats[i]; p.gone = true; if (T.toAct === i && T.phase === 'bet') act(i, T.curBet > p.street ? 'fold' : 'check', undefined, true); else if (['idle', 'result'].includes(T.phase)) T.seats[i] = null; render(); } }
+  if (peer === NET.hostPeer) { NET.hostPeer = null; electHost(); }
+}
+function netMaybeStart() {
+  if (!NET.host || !T || T.phase !== 'idle' || T.leaving) return;
+  netSeatAI();
+  const ready = T.seats.filter((p, i) => p && !p.gone && (p.chips + (i === 0 ? T.topup || 0 : p.pendTop || 0)) > 0 && !(p.remote && p.so) && !(i === 0 && T.sitOut)).length;
+  if (ready >= 2) { sched(() => { if (T && NET.host && T.phase === 'idle') startHand(); }, 800); }
+  else { render(); clearTimeout(NET.wait); NET.wait = setTimeout(() => { if (T && NET.host && T.phase === 'idle') netMaybeStart(); }, 3000); }
+}
+function netSeatAI() {
+  // AI only fills seats at dawn when there are not enough people; otherwise AI leave between hands
+  const want = isDawn() ? Math.max(0, DAWN_SEATS - humansIn()) : 0;
+  let ai = T.seats.map((p, i) => [p, i]).filter(([p, i]) => i && p && !p.remote && !p.isHuman);
+  while (ai.length > want) { const [p, i] = ai.pop(); T.seats[i] = null; log(`${p.name} 퇴장 (사람 플레이어 우선)`); }
+  const seated = new Set(T.seats.filter(Boolean).map(p => p.cid));
+  for (let k = ai.length; k < want; k++) {
+    const free = [1, 2, 3, 4, 5, 6, 7, 8].filter(i => !T.seats[i]); if (!free.length) break;
+    const m = pick(others().filter(x => !seated.has(x.cid))); if (!m) break; seated.add(m.cid);
+    T.seats[pick(free)] = mkPlayer(m.cid, false, aiStack(T.bb));
+  }
+}
+startHand = (orig => function () {
+  if (!T || !T.online) return orig();
+  if (!NET.host) return;
+  for (let i = 1; i < NS; i++) { const p = T.seats[i]; if (!p) continue; if (p.gone) { T.seats[i] = null; continue; }
+    if (p.remote) { if (p.pendTop) { p.chips += p.pendTop; p.pendTop = 0; } p.sitting = !!p.so || p.chips <= 0; p.joinNext = false; } }
+  netSeatAI();
+  if (T.seats[0].chips <= 0 && !T.topup) { if (!T.sitOut) { T.sitOut = true; toast('칩을 모두 잃었어요. 메뉴 > 칩 추가로 다시 참여할 수 있어요'); } }
+  else if (T.topup && T.seats[0].chips <= 0) T.sitOut = false;
+  const ready = T.seats.filter((p, i) => p && (p.chips + (i === 0 ? T.topup || 0 : 0)) > 0 && !p.sitting && !(i === 0 && T.sitOut)).length;
+  if (ready < 2) { T.phase = 'idle'; T.toAct = -1; return netMaybeStart(); }
+  orig();
+})(startHand);
+finishHand = (orig => function (html, won) {
+  orig(html, won);
+  if (T && T.online && NET.host) { T.lastBan = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220); netBroadcast(true); }
+})(finishHand);
+function onNetAct(m) {
+  if (!NET.host || !T || m.isMe) return;
+  const i = T.seats.findIndex(q => q && q.remote === m.peer), d = m.data || {};
+  if (i <= 0 || T.toAct !== i || T.phase !== 'bet' || d.h !== T.handNo || !['fold', 'check', 'call', 'raise'].includes(d.ty)) return;
+  act(i, d.ty, Math.max(0, Math.floor(+d.to || 0)));
+}
+function onNetTb(m) {
+  if (!NET.host || !T || m.isMe) return;
+  const i = T.seats.findIndex(q => q && q.remote === m.peer);
+  if (i > 0 && T.toAct === i && T.phase === 'bet' && T.turnEnd) { T.turnEnd += 20000; T.turnLen += 20000; render(); }
+}
+async function netEncHoles() {
+  if (NET.hxHand === T.handNo) return; const h = T.handNo; NET.hxHand = h; NET.hx = {};
+  for (const p of T.seats) {
+    if (!p || !p.remote || !p.hole.length || !p.pk) continue;
+    try { const key = await netShared(p.pk), iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(p.hole.map(c => [c.r, c.s, c.o || 0]))));
+      if (T && T.handNo === h) NET.hx[p.remote] = { iv: b64(iv), ct: b64(new Uint8Array(ct)) };
+    } catch (e) { /* that player sees backs until the next hand */ }
+  }
+  if (T && T.handNo === h) netBroadcast(true);
+}
+function netSnap() {
+  const now = Date.now(), cur = T.toAct >= 0 ? T.seats[T.toAct] : null;
+  const tl = cur && (cur.isHuman || cur.remote) && T.turnEnd ? Math.max(0, T.turnEnd - now) : Math.max(0, (T.turnLen || 0) - (performance.now() - (T.turnStart || 0)));
+  const code = c => c.r * 4 + c.s;
+  return { v: 1, h: T.handNo, ph: T.phase, st: T.street, d: T.dealer, ta: T.toAct, cb: T.curBet, mr: T.minRaise, sb: T.sb, bb: T.bb,
+    b: T.board.map(code), b2: T.board2 ? T.board2.map(code) : null, rv: T.reveal ? 1 : 0, tl: Math.round(tl), tn: Math.round(Math.max(T.turnLen || 0, cur && !cur.remote && !cur.isHuman ? TURN_MS : 0)),
+    w: [...T.winners].map(p => T.seats.indexOf(p)), ban: T.phase === 'result' ? (T.lastBan || '') : '', hpk: NET.pub,
+    s: T.seats.map((p, i) => p && { pr: i === 0 ? NET.me : p.remote || null, ai: !p.remote && !p.isHuman ? 1 : 0, n: i === 0 ? netNick(S.nick) : p.name, c: p.cid, ch: p.chips, sc: p.startChips, s: p.street, t: p.total,
+      f: p.folded ? 1 : 0, a: p.allIn ? 1 : 0, si: p.sitting ? 1 : 0, l: p.last || '', k: p.kind || '', hc: p.hole.length,
+      sh: T.reveal && !p.folded && !p.out && p.hole.length ? p.hole.map(code) : null }),
+    hx: NET.hxHand === T.handNo ? NET.hx : {} };
+}
+function netBroadcast(now) {
+  if (!NET.host || !NET.tbl || !T) return;
+  if (T.handNo && NET.hxHand !== T.handNo && T.phase !== 'idle') netEncHoles();
+  const go = () => { NET.bTimer = 0; if (!T || !NET.host) return; const d = netSnap(); NET.last = d; NET.tbl.emit('st', d).catch(() => {}); };
+  if (now) { clearTimeout(NET.bTimer); go(); } else if (!NET.bTimer) NET.bTimer = setTimeout(go, 140);
+}
+setInterval(() => { if (T && T.online && NET.host) netBroadcast(true); }, 2500);
+/* remote players' turn clock on the host */
+proceed = (orig => function () {
+  orig();
+  if (!T || !T.online || !NET.host || T.phase !== 'bet' || T.toAct <= 0) return;
+  const i = T.toAct, p = T.seats[i]; if (!p || !p.remote) return;
+  if (p.gone) return act(i, T.curBet > p.street ? 'fold' : 'check', undefined, true);
+  T.turnLen = TURN_MS; T.turnEnd = Date.now() + TURN_MS; render();
+  const tok = T.turnTok, chk = () => { if (!T || T.turnTok !== tok || T.toAct !== i || T.phase !== 'bet') return; if (Date.now() >= T.turnEnd) act(i, T.curBet > p.street ? 'fold' : 'check', undefined, true); else setTimeout(chk, 300); };
+  setTimeout(chk, 300);
+})(proceed);
+/* ---------- client: render the host's table from my seat ---------- */
+async function netHole(d) {
+  const x = d.hx && d.hx[NET.me]; if (!x || NET.holes.h === d.h) return;
+  try { const key = await netShared(d.hpk); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(x.iv) }, key, unb64(x.ct));
+    const arr = JSON.parse(new TextDecoder().decode(pt)); if (Array.isArray(arr)) { NET.holes = { h: d.h, cards: arr.map(([r, s, o]) => ({ r: +r, s: +s, o: +o })) }; if (NET.last && NET.last.h === d.h) netApply(NET.last); }
+  } catch (e) { /* not for this key */ }
+}
+function onNetState(m) {
+  if (!T || !T.online || m.isMe) return;
+  if (!NET.hostPeer) { NET.hostPeer = m.peer; }
+  if (m.peer !== NET.hostPeer) return;
+  const d = m.data; if (!d || d.v !== 1 || !Array.isArray(d.s) || d.s.length !== NS) return;
+  NET.host = false; NET.last = d; netHole(d); netApply(d);
+}
+function netApply(d) {
+  const mine = d.s.findIndex(x => x && x.pr === NET.me), rot = i => (mine >= 0 ? (i - mine + NS) % NS : i);
+  const prevHand = T.handNo, prevPh = T.phase, prevMe = T.seats[0];
+  const card = v => ({ r: v >> 2, s: v & 3 });
+  const seats = Array(NS).fill(null);
+  d.s.forEach((x, i) => { if (!x) return; const j = rot(i), meSeat = x.pr === NET.me;
+    const hole = meSeat ? (NET.holes.h === d.h && NET.holes.cards ? NET.holes.cards : []) : x.sh ? x.sh.map(card) : Array.from({ length: x.hc }, (_, k) => ({ r: 2, s: 0, o: k }));
+    seats[j] = { cid: CH[x.c] ? x.c : 'rose', name: meSeat ? S.nick : netNick(x.n), isHuman: meSeat, remote: !meSeat && !x.ai ? x.pr : null, chips: x.ch, startChips: x.sc, street: x.s, total: x.t, folded: !!x.f, allIn: !!x.a, sitting: !!x.si, out: false, last: x.l, kind: x.k, hole, hand: null };
+  });
+  if (mine < 0) seats[0] = Object.assign(prevMe || mkPlayer(S.avatar, true, 0), { hole: [], folded: true, sitting: true, street: 0, total: 0, last: NET.seatedOnce ? '대기' : '입장 대기', kind: '' });
+  else NET.seatedOnce = true;
+  if (NET.pend && mine >= 0 && seats[0].chips >= (prevMe ? prevMe.chips : 0) + NET.pend - 1) NET.pend = 0;
+  T.seats = seats; T.handNo = d.h; T.phase = d.ph; T.street = d.st; T.dealer = d.d >= 0 ? rot(d.d) : -1; T.toAct = d.ta >= 0 ? rot(d.ta) : -1;
+  T.curBet = d.cb; T.minRaise = d.mr; T.sb = d.sb; T.bb = d.bb; T.board = d.b.map(card); T.board2 = d.b2 ? d.b2.map(card) : null; T.reveal = !!d.rv;
+  T.winners = new Set((d.w || []).filter(i => i >= 0).map(i => seats[rot(i)]).filter(Boolean));
+  T.turnLen = d.tn || TURN_MS; T.turnEnd = Date.now() + d.tl; T.turnStart = performance.now() - Math.max(0, T.turnLen - d.tl);
+  if (d.h !== prevHand && d.ph !== 'idle') { T.dealFresh = true; T.pre = null; S.stats.hands++; }
+  if (d.ph === 'result' && (prevPh !== 'result' || d.h !== prevHand)) { netClientResult(); showBanner(esc(d.ban || '핸드 종료'), []); }
+  render();
+  if (T.toAct === 0 && T.phase === 'bet' && T.pre) {
+    const me = T.seats[0], toCall = T.curBet - me.street, pre = T.pre; T.pre = null;
+    if (pre.type === 'callany') act(0, toCall > 0 ? 'call' : 'check'); else if (pre.type === 'fold') act(0, toCall > 0 ? 'fold' : 'check'); else if (pre.type === 'call' && Math.max(0, toCall) === pre.amt) act(0, toCall > 0 ? 'call' : 'check');
+  }
+  if (T.toAct === 0 && T.phase === 'bet' && prevPh !== 'bet' || (T.toAct === 0 && NET.turnTok !== d.h + ':' + d.ta + ':' + d.cb)) { NET.turnTok = d.h + ':' + d.ta + ':' + d.cb; if (T.toAct === 0 && (!S.notif || S.notif.turn)) SFX.turn(); }
+}
+function netClientResult() {
+  const me = T.seats[0]; if (!me || !me.isHuman || me.sitting) return;
+  S.pstats = S.pstats || {}; const st = S.pstats._me = S.pstats._me || { h: 0, v: 0, r: 0, w: 0, sd: 0, net: 0 };
+  st.h++; const won = T.winners.has(me); if (won) { st.w++; S.stats.won++; } st.net += me.chips - me.startChips; if (T.reveal && !me.folded) st.sd++;
+  if (won) SFX.win(me.chips - me.startChips > T.bb * 30);
+  checkLevel(); save();
+}
+act = (orig => function (i, type, raiseTo, auto) {
+  if (T && T.online && !NET.host) {
+    if (i !== 0 || T.toAct !== 0 || T.phase !== 'bet' || !NET.tbl) return;
+    NET.tbl.emit('act', { h: T.handNo, ty: type, to: Math.floor(+raiseTo || 0) }).catch(() => {});
+    T.toAct = -1; T.betOpen = false; SFX.click(); render(); return;
+  }
+  return orig(i, type, raiseTo, auto);
+})(act);
+say = (orig => function (i, text, fromNet) {
+  orig(i, text);
+  if (!fromNet && i === 0 && T && T.online && NET.tbl) NET.tbl.emit('say', { t: String(text).slice(0, 40) }).catch(() => {});
+})(say);
+function onNetSay(m) {
+  if (!T || !T.online || m.isMe) return;
+  const i = T.seats.findIndex((q, k) => k && q && q.remote === m.peer); if (i > 0) say(i, String((m.data || {}).t || '').slice(0, 40), true);
+}
+$('tbBtn').onclick = (orig => function () {
+  if (T && T.online && !NET.host) {
+    if (T.toAct !== 0 || T.phase !== 'bet' || !NET.tbl) return;
+    if (T.timeBank > 0) T.timeBank--; else if (freeTB().left > 0) { freeTB().left--; save(); } else if (S.tbPack > 0) { S.tbPack--; save(); } else if ((S.gold || 0) >= 5) { S.gold -= 5; save(); renderWallet(); } else { toast('골드가 부족해요'); return; }
+    NET.tbl.emit('tb', {}).catch(() => {}); toast('타임뱅크 사용 · 20초 추가'); SFX.level(); return;
+  }
+  return orig.apply(this, arguments);
+})($('tbBtn').onclick);
+topUpDialog = (orig => function () {
+  if (!(T && T.online && !NET.host)) return orig();
+  const me = T.seats[0], cap = T.cfg.max - me.chips - NET.pend, max = Math.min(cap, S.bank), min = Math.min(max, T.bb * 10);
+  if (max < T.bb) { openModal('칩 추가', '<p>최대 바이인에 도달했거나 지갑 칩이 부족해요.</p>', [{ label: '확인' }]); return; }
+  openModal('칩 추가', `<p>지갑에서 칩을 가져와요. 진행 중인 핸드가 끝나면 반영됩니다.</p><div class="buyrow"><input type="range" id="tuRange" min="${min}" max="${max}" step="${T.sb}" value="${min}" aria-label="추가할 칩"><b id="tuAmt">${fmt(min)}</b></div>`, [
+    { label: '취소' }, { label: '추가', cls: 'primary', fn: () => { const a = +$('tuRange').value; S.bank -= a; S.stats.net -= a; NET.pend += a; save(); renderWallet(); NET.tbl.presence({ top: a, rb: Date.now(), so: 0 }).catch(() => {}); toast(`칩 ${fmt(a)}개를 다음 핸드에 추가해요`); } },
+  ]);
+  $('tuRange').oninput = e => { $('tuAmt').textContent = fmt(+e.target.value); };
+})(topUpDialog);
+toggleSitOut = (orig => function () {
+  orig();
+  if (T && T.online && NET.tbl && !NET.host) NET.tbl.presence({ so: T.sitOut ? 1 : 0 }).catch(() => {});
+})(toggleSitOut);
+exitTable = (orig => function () {
+  if (T && T.online) {
+    if (!NET.host && NET.pend) T.topup = (T.topup || 0) + NET.pend;
+    const t = NET.tbl; NET.tbl = null; NET.host = false; NET.hostPeer = null; NET.pend = 0; NET.last = null;
+    if (t) { t.emit('bye', {}).catch(() => {}); setTimeout(() => t.leave().catch(() => {}), 200); }
+    if (NET.room) NET.room.presence({ at: null }).catch(() => {});
+  }
+  return orig();
+})(exitTable);
+render = (orig => function () {
+  orig();
+  if (!T || !T.online) return;
+  if (T.phase === 'idle') {
+    const n = NET.tbl ? players().length : 0, dawn = isDawn();
+    $('turnInfo').innerHTML = !NET.tbl ? '온라인 테이블에 연결 중…' : n < 2 && !dawn ? `<b>다른 플레이어를 기다리는 중</b> · ${n}/2명` : dawn && n < 2 ? '새벽 시간 · AI가 빈자리를 채워요' : '곧 핸드를 시작해요';
+  }
+  if (NET.host) netBroadcast(false);
+  $('tableView').dataset.net = NET.host ? 'host' : 'guest';
+})(render);
 window.addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 if (S.refunded) { const r = S.refunded; delete S.refunded; save(); setTimeout(() => toast(`지난번 테이블에 남아 있던 칩 ${fmt(r)}개를 지갑으로 돌려드렸어요`), 400); }
