@@ -1021,7 +1021,7 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
         <button type="button" data-sm="vib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/></svg><span>진동</span><i class="sw" id="swVib"></i></button>
         <button type="button" data-sm="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>공유하기</span><em>›</em></button>
         <button type="button" data-sm="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 12h10M16 8l4 4-4 4"/><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/></svg><span>종료</span><em>›</em></button>
-        <p class="ver">살롱 포커 클럽 · 버전 2.0</p>
+        <p class="ver">살롱 포커 클럽 · 버전 2.1</p>
       </nav>
       <div class="sm-dim" id="smDim"></div>
     </div>
@@ -1923,7 +1923,7 @@ function startHand() {
     newlyOut.forEach(p => { p.out = true; });
     const remain = live().length;
     newlyOut.forEach((p, i) => { T.places[p.name] = remain + 1 + i; log(`${p.name} ${remain + 1 + i}위로 탈락`); });
-    if (T.seats[0].out) {
+    if (T.seats[0].out && !T.online) {
       if (T.level < 3 && !T.reentered && S.bank >= T.fee && remain >= 1) {
         T.phase = 'bust'; T.toAct = -1;
         return showBanner(`<strong>탈락했어요.</strong> 레벨 3까지 한 번 리엔트리할 수 있어요. 참가비 ${fmt(T.fee)}칩으로 시작 칩 ${fmt(T.cfg.stack)}을 다시 받아요.`, [
@@ -1933,7 +1933,7 @@ function startHand() {
       }
       return sngEnd(T.places[S.nick]);
     }
-    if (remain === 1) return sngEnd(1);
+    if (remain === 1) return T.online ? netSngOver() : sngEnd(1);
     const lv = Math.min(Math.floor((Date.now() - T.t0) / (T.cfg.mins * 60000)), LEVELS.length - 1);
     if (lv !== T.level) { T.level = lv; log(`블라인드 레벨 ${lv + 1}: ${fmt(LEVELS[lv][0])}/${fmt(LEVELS[lv][1])}`, 'w'); SFX.level(); toast(`블라인드 레벨 ${lv + 1}`); }
     [T.sb, T.bb] = LEVELS[T.level];
@@ -3177,7 +3177,7 @@ function netSyncSeats() {
 }
 function onNetGone(peer) {
   if (!T || !T.online) return;
-  if (NET.host) { const i = T.seats.findIndex(q => q && q.remote === peer); if (i > 0) { const p = T.seats[i]; p.gone = true; if (T.toAct === i && T.phase === 'bet') act(i, T.curBet > p.street ? 'fold' : 'check', undefined, true); else if (['idle', 'result'].includes(T.phase)) T.seats[i] = null; render(); } }
+  if (NET.host) { const i = T.seats.findIndex(q => q && q.remote === peer); if (i > 0) { const p = T.seats[i]; p.gone = true; if (T.toAct === i && T.phase === 'bet') act(i, T.curBet > p.street ? 'fold' : 'check', undefined, true); else if (['idle', 'result'].includes(T.phase) && !(T.kind === 'sng' && T.sgOn)) T.seats[i] = null; render(); } }
   if (peer === NET.hostPeer) { NET.hostPeer = null; electHost(); }
 }
 function netMaybeStart() {
@@ -3200,7 +3200,7 @@ function netSeatAI() {
   }
 }
 startHand = (orig => function () {
-  if (!T || !T.online) return orig();
+  if (!T || !T.online || T.kind === 'sng') return orig();
   if (!NET.host) return;
   for (let i = 1; i < NS; i++) { const p = T.seats[i]; if (!p) continue; if (p.gone) { T.seats[i] = null; continue; }
     if (p.remote) { if (p.pendTop) { p.chips += p.pendTop; p.pendTop = 0; } p.sitting = !!p.so || p.chips <= 0; p.joinNext = false; } }
@@ -3368,6 +3368,160 @@ render = (orig => function () {
   if (NET.host) netBroadcast(false);
   $('tableView').dataset.net = NET.host ? 'host' : 'guest';
 })(render);
+/* =================== v2.1 online sit & go =================== */
+// Six seats. Starts when six people register; at dawn AI fill the empty seats after a short wait;
+// in daytime two or more people start short-handed after 90 seconds.
+const SNG_FILL_WAIT = 20000, SNG_SHORT_WAIT = 90000, SNG_MIN = 2, SNG_SIZE = 6;
+const sngBase = g => ('s-' + club().id + '-' + g.id).toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 44);
+function netAttach(t) {
+  t.onPeers(onNetPeers, () => {});
+  t.on('st', onNetState, () => {}); t.on('act', onNetAct, () => {}); t.on('tb', onNetTb, () => {}); t.on('say', onNetSay, () => {}); t.on('bye', m => onNetGone(m.peer), () => {});
+}
+openSng = (orig => function (g) { if (!NET.room) return orig(g); openSngOnline(g, orig); })(openSng);
+async function openSngOnline(g, offline) {
+  const fee = g.fee * club().mult;
+  GEN++; S.bank -= fee; S.stats.sngPlayed++; save(); renderWallet();
+  T = baseTable({ kind: 'sng', online: true, cfg: { ...g }, fee, prize: fee * SNG_SIZE, mode: g.mode, sb: LEVELS[0][0], bb: LEVELS[0][1], level: 0, minRaise: LEVELS[0][1], places: {}, t0: Date.now(), sgOn: false, regAt: Date.now() });
+  T.seats[0] = mkPlayer(S.avatar, true, g.stack);
+  Object.assign(NET, { host: false, hostPeer: null, me: null, since: Date.now(), last: null, seatedOnce: false, pend: 0, hx: {}, hxHand: -1, holes: { h: -1, cards: null }, rbSeen: {}, cfg0: g, paid: false, myName: null });
+  enterTableView(); log(`${g.name} 등록 · 참가비 ${fmt(fee)}`, 'h'); SFX.chip(4);
+  const base = sngBase(g), myT = T;
+  NET.room.presence({ nick: netNick(S.nick), at: base }).catch(() => {});
+  try { await netKeys(); } catch (e) { /* no crypto */ }
+  for (let n = 1; n <= 9 && T === myT; n++) {
+    let t = null; try { t = await NET.room.join(base + '-' + n); } catch (e) { t = null; }
+    if (!t) break;
+    const running = await new Promise(res => {
+      let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+      t.on('st', m => { if (m.data && m.data.sg && m.data.sg.on) fin(true); }, () => {});
+      setTimeout(() => fin(t.peers().some(p => p.presence && p.presence.sgon)), 2800);
+    });
+    if (T !== myT) { t.leave().catch(() => {}); return; }
+    if (running) { await t.leave().catch(() => {}); continue; }
+    NET.tbl = t; break;
+  }
+  if (T !== myT) return;
+  if (!NET.tbl) { S.bank += fee; S.stats.sngPlayed--; T = null; toast('온라인 싯앤고에 들어가지 못해 AI 연습으로 시작해요'); return offline(g); }
+  NET.tbl.presence({ p: 1, nick: netNick(S.nick), cid: S.avatar, buy: g.stack, since: NET.since, pk: NET.pub, so: 0, rb: 0 }).catch(() => {});
+  netAttach(NET.tbl); render(); sched(electHost, 1600);
+}
+/* host: registration, AI fill, start */
+const uniqName = (name, pr) => { let n = name, k = 2; const taken = new Set(T.seats.filter(q => q && q !== pr).map(q => q.name)); while (taken.has(n)) n = name.slice(0, 8) + k++; return n; };
+netSyncSeats = (orig => function () {
+  if (!(T && T.kind === 'sng')) return orig();
+  if (!NET.host || !T) return;
+  if (!T.sgOn) players().filter(p => p.peer !== NET.me).forEach(pp => {
+    const pr = pp.presence; if (T.seats.some(q => q && q.remote === pp.peer)) return;
+    const free = [3, 5, 1, 7, 4, 2, 6, 8].find(i => !T.seats[i]); if (free == null || T.seats.filter(Boolean).length >= SNG_SIZE) return;
+    const seat = T.seats[free] = Object.assign(mkPlayer(CH[pr.cid] ? pr.cid : 'rose', false, T.cfg.stack), { remote: pp.peer, pk: pr.pk });
+    seat.name = uniqName(netNick(pr.nick), seat); toast(`${seat.name} 님이 등록했어요`); log(`${seat.name} 등록`);
+  });
+  T.seats.forEach(q => { if (q && q.remote) { const pr = presOf(q.remote); if (pr) q.pk = pr.pk; } });
+  render(); netMaybeStart();
+})(netSyncSeats);
+netMaybeStart = (orig => function () {
+  if (!(T && T.kind === 'sng')) return orig();
+  if (!NET.host || T.sgOn || T.leaving) return;
+  const humans = T.seats.filter(p => p && (p.isHuman || (p.remote && !p.gone))).length, waited = Date.now() - T.regAt, dawn = isDawn();
+  let go = humans >= SNG_SIZE;
+  if (!go && dawn && waited >= SNG_FILL_WAIT) {
+    const seated = new Set(T.seats.filter(Boolean).map(p => p.cid));
+    while (T.seats.filter(Boolean).length < SNG_SIZE) { const free = [3, 5, 1, 7, 4, 2, 6, 8].find(i => !T.seats[i]); const m = pick(others().filter(x => !seated.has(x.cid))); if (free == null || !m) break; seated.add(m.cid); T.seats[free] = mkPlayer(m.cid, false, T.cfg.stack); }
+    go = true;
+  }
+  if (!go && !dawn && humans >= SNG_MIN && waited >= SNG_SHORT_WAIT) go = true;
+  if (!go) { render(); clearTimeout(NET.wait); NET.wait = setTimeout(() => { if (T && NET.host && T.kind === 'sng' && !T.sgOn) netMaybeStart(); }, 2000); return; }
+  T.seats.forEach((p, i) => { if (p && p.gone) T.seats[i] = null; });
+  T.sgOn = true; T.t0 = Date.now(); T.level = 0; [T.sb, T.bb] = LEVELS[0];
+  T.prize = T.fee * T.seats.filter(Boolean).length;
+  NET.tbl.presence({ sgon: 1 }).catch(() => {});
+  log(`${T.cfg.name} 시작 · ${T.seats.filter(Boolean).length}명 · 상금 풀 ${fmt(T.prize)}`, 'h'); toast('토너먼트를 시작해요'); SFX.level();
+  sched(() => { if (T && NET.host) startHand(); }, 700);
+})(netMaybeStart);
+startHand = (orig => function () {
+  if (!(T && T.online && T.kind === 'sng')) return orig();
+  if (!NET.host || !T.sgOn || T.phase === 'over') return;
+  T.sb = LEVELS[T.level][0]; T.bb = LEVELS[T.level][1];
+  orig(); netSngCheckMe();
+})(startHand);
+function netSngOver() {
+  T.phase = 'over'; T.toAct = -1; clearTimer();
+  const w = live()[0]; if (w) { T.places[w.name] = 1; T.winners = new Set([w]); }
+  log(`${w ? w.name : ''} 우승!`, 'w'); render(); netBroadcast(true); netSngCheckMe();
+}
+function netSngCheckMe() {
+  if (!T || T.kind !== 'sng' || NET.paid) return;
+  const name = NET.host ? T.seats[0].name : NET.myName, place = name && T.places ? T.places[name] : 0; if (!place) return;
+  NET.paid = true;
+  const prize = place <= PAYOUT.length ? Math.round(T.prize * PAYOUT[place - 1]) : 0;
+  S.bank += prize; S.stats.sngCash += prize; if (place === 1) S.stats.sngWins++; save(); renderWallet();
+  if (prize) SFX.win(true); else SFX.lose();
+  const msg = place === 1 ? `<strong>우승!</strong> 상금 ${fmt(prize)}칩을 받았어요.` : prize ? `<strong>${place}위 입상</strong> 상금 ${fmt(prize)}칩을 받았어요.` : `<strong>${place}위로 탈락</strong> 다음 토너먼트에서 다시 도전해 보세요.`;
+  const over = T.phase === 'over' || live().length <= 1;
+  openModal(place === 1 ? '우승' : '토너먼트 결과', `<p>${msg}</p>${over ? '' : `<p class="shnote">${NET.host ? '지금 나가면 다른 참가자가 진행을 이어받아요.' : '남은 경기를 관전할 수 있어요.'}</p>`}`,
+    over ? [{ label: '로비로', cls: 'primary', fn: exitTable }] : [{ label: '관전하기' }, { label: '로비로', cls: 'primary', fn: exitTable }]);
+}
+/* snapshot additions, client apply, host hand-off */
+netSnap = (orig => function () {
+  const d = orig();
+  if (T.kind === 'sng') {
+    d.sg = { on: T.sgOn ? 1 : 0, lv: T.level, el: Date.now() - T.t0, pz: T.prize, pl: T.places || {}, w: Date.now() - T.regAt, id: T.cfg.id };
+    d.s.forEach((x, i) => { if (x && T.seats[i] && T.seats[i].out) x.o = 1; });
+    if (T.phase === 'over') d.ph = 'over';
+  }
+  return d;
+})(netSnap);
+netApply = (orig => function (d) {
+  const mine = d.s.findIndex(x => x && x.pr === NET.me);
+  if (mine >= 0) NET.myName = d.s[mine].n;
+  orig(d);
+  if (d.sg && T.kind === 'sng') {
+    T.sgOn = !!d.sg.on; T.level = d.sg.lv || 0; T.t0 = Date.now() - (d.sg.el || 0); T.prize = d.sg.pz; T.places = d.sg.pl || {}; T.regWait = d.sg.w || 0;
+    const rot = i => (mine >= 0 ? (i - mine + NS) % NS : i);
+    d.s.forEach((x, i) => { if (x && x.o && T.seats[rot(i)]) T.seats[rot(i)].out = true; });
+    if (d.ph === 'over') { T.phase = 'over'; T.toAct = -1; }
+    render(); netSngCheckMe();
+  }
+})(netApply);
+becomeHost = (orig => function () {
+  const L = NET.last;
+  if (T && T.kind === 'sng' && L && L.sg) { T.sgOn = !!L.sg.on; T.level = L.sg.lv || 0; T.t0 = Date.now() - (L.sg.el || 0); T.prize = L.sg.pz; T.places = L.sg.pl || {}; T.regAt = Date.now() - (L.sg.w || 0); }
+  orig();
+  if (T && T.kind === 'sng' && L && L.s) {
+    const mine = L.s.findIndex(x => x && x.pr === NET.me);
+    L.s.forEach((x, i) => { if (!x) return; const j = mine >= 0 ? (i - mine + NS) % NS : i; const p = T.seats[j]; if (p) { if (x.o) p.out = true; if (x.pr !== NET.me) p.name = x.n; } });
+    T.seats[0].name = NET.myName || T.seats[0].name;
+    if (L.ph === 'over') { T.phase = 'over'; render(); netBroadcast(true); }
+  }
+})(becomeHost);
+leaveFlow = (orig => function () {
+  if (T && T.online && T.kind === 'sng' && (!T.sgOn || NET.paid || T.phase === 'over')) return exitTable();
+  return orig();
+})(leaveFlow);
+exitTable = (orig => function () {
+  if (T && T.online && T.kind === 'sng' && !T.sgOn) { S.bank += T.fee; S.stats.sngPlayed--; save(); toast(`등록을 취소하고 참가비 ${fmt(T.fee)}칩을 돌려드렸어요`); }
+  return orig();
+})(exitTable);
+render = (orig => function () {
+  orig();
+  if (!T || !T.online || T.kind !== 'sng') return;
+  if (T.phase === 'over') { $('turnInfo').innerHTML = '<b>토너먼트 종료</b>'; return; }
+  if (T.sgOn) return;
+  const n = T.seats.filter(p => p && (p.isHuman || p.remote)).length, dawn = isDawn(), w = NET.host ? Date.now() - T.regAt : (T.regWait || 0);
+  const left = Math.max(0, Math.ceil((SNG_SHORT_WAIT - w) / 1000));
+  $('turnInfo').innerHTML = !NET.tbl ? '토너먼트 방에 연결 중…' : `<b>등록 ${n}/${SNG_SIZE}명</b> · ` + (dawn ? '새벽 시간 · 곧 AI가 빈자리를 채워요' : n >= SNG_MIN ? `${left}초 뒤 ${n}명으로 시작 (6명이 모이면 바로)` : '다른 참가자를 기다리는 중');
+})(render);
+annotateRooms = (orig => function () {
+  orig();
+  document.querySelectorAll('[data-sng]').forEach(b => {
+    const g = SNG.find(x => x.id === b.dataset.sng); if (!g) return;
+    let tag = b.querySelector('.onl'); if (!tag) { tag = document.createElement('span'); tag.className = 'onl'; b.appendChild(tag); }
+    if (!NET.room) { tag.textContent = '오프라인 · AI 연습'; tag.className = 'onl ai'; return; }
+    const n = NET.room.peers().filter(p => p.presence && p.presence.at === sngBase(g)).length;
+    tag.textContent = n ? `● ${n}명 등록·진행 중` : isDawn() ? '새벽 · AI와 시작' : '● 등록자 없음'; tag.className = 'onl' + (n ? ' live' : '');
+  });
+})(annotateRooms);
+setInterval(() => { if (T && T.online && T.kind === 'sng' && !T.sgOn) render(); }, 1000);
 /* =================== v2.0 player protection · daily missions · mailbox =================== */
 /* --- mailbox --- */
 S.mail = (S.mail || []).filter(m => !m.exp || m.exp >= today());
