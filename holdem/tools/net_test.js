@@ -47,6 +47,7 @@ const MOCK = (myPeer) => {
     if (DAWN) await pg.addInitScript(() => { const H = Date.prototype.getHours; Date.prototype.getHours = function () { return 3; }; });
     pages.set(peer, pg);
     await pg.goto('file:///home/user/Kimpro_1/holdem/index.html'); await pg.waitForTimeout(400);
+    await pg.evaluate(() => { const b = [...document.querySelectorAll('#mBtns button')].find(x => x.textContent.includes('19세 이상')); if (b) b.click(); }); await pg.waitForTimeout(100);
     await pg.click(`[data-cid=${['rose', 'vito', 'ace', 'ruby'][k % 4]}]`); await pg.fill('#nickInput', 'P' + k); await pg.click('#csDone'); await pg.waitForTimeout(300);
     await pg.evaluate(() => { window.__salon.store().bank = 50000; });
     P.push({ pg, peer, k });

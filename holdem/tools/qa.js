@@ -8,6 +8,7 @@ const issues = []; const note = (k, m) => issues.push(k + ': ' + m);
     const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await pg.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, Math.min(ms || 0, 4000) / 10, ...a); });
     await pg.goto('file:///home/user/Kimpro_1/holdem/index.html'); await pg.waitForTimeout(400);
+    await pg.evaluate(() => { const b = [...document.querySelectorAll('#mBtns button')].find(x => x.textContent.includes('19세 이상')); if (b) b.click(); }); await pg.waitForTimeout(100);
     await pg.click('[data-cid=rose]'); await pg.click('#csDone'); await pg.waitForTimeout(200);
     await pg.evaluate(() => { const S = window.__salon.store(); S.bank = 500000; S.gold = 500; });
     await pg.evaluate(() => {
@@ -40,7 +41,7 @@ const issues = []; const note = (k, m) => issues.push(k + ': ' + m);
             if (t.includes('로비로') || t.includes('왕국')) return 'over';
             const nb = bs.filter(x => !x.disabled && !x.classList.contains('rabbitbtn')); if (nb.length) { nb[nb.length - 1].click(); return 'next'; } return 'auto';
           }
-          const pre = document.getElementById('preRow'); if (!pre.hidden && Math.random() < .05) pre.querySelectorAll('[data-pre]')[Math.floor(Math.random() * 3)].click();
+          const pre = document.getElementById('preRow'); if (!pre.hidden && Math.random() < .05) { const pp = pre.querySelectorAll('[data-pre]'); pp[Math.floor(Math.random() * pp.length)].click(); }
           const f = document.getElementById('foldBtn'), c = document.getElementById('callBtn'), r = document.getElementById('raiseBtn');
           if (!f.disabled && !document.getElementById('actRow').hidden && !document.getElementById('actWrap').hidden) {
             const x = Math.random();

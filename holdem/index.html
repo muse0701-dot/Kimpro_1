@@ -424,7 +424,7 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
 .room-del { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; padding: 0; border-radius: 50%; font-size: 14px; line-height: 1; background: rgba(0,0,0,.4); }
 .cats-wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .board.b2 { --cw: 30px; margin-top: 2px; }
-.pre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pre button { min-height: 54px; border-radius: 14px; font-size: 14px; background: #1f2636; border: 1.5px solid rgba(255,255,255,.18); }
 .pre button[aria-pressed="true"] { background: linear-gradient(180deg, #2f93f5, #1565c0); border-color: #64b5ff; color: #fff; }
 #tbBtn { padding: 3px 10px; color: #ffe14a; border-color: #ffe14a; }
@@ -473,7 +473,7 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
 .bp-pm { width: 58px; height: 46px; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 4px 8px rgba(0,0,0,.45); padding: 0; border-radius: 10px; border: 0; font-size: 26px; font-weight: 800; color: #eef3f8; background: linear-gradient(180deg, #4d6f8f, #344f69); }
 .bp-ctl input { width: 100%; accent-color: #ffab2e; }
 .bp-stack { grid-row: 2; grid-column: 2; height: 200px; background: none !important; padding-top: 14px; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; padding-bottom: 6px; cursor: ns-resize; touch-action: none; border-radius: 12px; background: linear-gradient(180deg, transparent, rgba(255,255,255,.04)); }
-.pre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pre { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pre button { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 6px; padding: 0 12px; min-height: 48px; border-radius: 6px; font-weight: 600 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 8px rgba(0,0,0,.35); font-size: 13px !important; white-space: nowrap; background: linear-gradient(180deg, #2b3448, #1c2333); border: 1px solid rgba(255,255,255,.12); font-size: 14px; }
 .pre button i { width: 22px; height: 22px; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; background: #0c1018; box-shadow: inset 0 2px 4px rgba(0,0,0,.6); flex: none; }
 .pre button[aria-pressed="true"] { background: linear-gradient(180deg, #2b3448, #1c2333); border-color: #c9a45c; color: #fff; }
@@ -851,6 +851,8 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
 .tierlbl { font: 800 10px/1 var(--font-num); font-style: normal; padding: 2px 6px; border-radius: 4px; color: #1d1408; vertical-align: 1px; }
 .tierlbl.t-bronze { background: #d08a4e; } .tierlbl.t-silver { background: #c9d3df; } .tierlbl.t-gold { background: #f5c842; }
 .shbuy { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 6px 12px; border-radius: 10px; font: 800 14px var(--font-num); color: #2a1a00; border: 0; background: linear-gradient(180deg, #fff3c4 0%, #f2c75c 40%, #c8922a 100%); box-shadow: inset 0 1px 0 #fff9, 0 2px 6px rgba(0,0,0,.4); white-space: nowrap; }
+.shbuy:hover:not(:disabled) { background: linear-gradient(180deg, #fff6d0 0%, #f5cf6c 40%, #d29c34 100%); border: 0; }
+.shbuy.own:hover:not(:disabled) { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); }
 .shbuy.own { background: rgba(255,255,255,.1); color: var(--text); border: 1px solid rgba(255,255,255,.2); box-shadow: none; }
 .seat.vipgold .plate { border-color: #f5c842; box-shadow: 0 0 0 1px #f5c842, 0 0 14px rgba(245,200,66,.55); }
 .shic .pbadge svg { width: 11px; height: 11px; }
@@ -864,6 +866,24 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
 /* ===== v1.9 online ===== */
 .room .onl { display: inline-block; margin-top: 4px; font: 700 10.5px/1.2 var(--font-num); color: var(--muted); }
 .room .onl.live { color: #6fcf97; } .room .onl.ai { color: #c9a25a; }
+/* ===== v2.0 missions · mailbox · protection ===== */
+.nbadge { position: relative; }
+.lobbtns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.lobbtns button { width: 100%; }
+.lobbtns #rescueBtn { grid-column: 1 / -1; }
+.nbadge[data-n]:not([data-n=""])::after { content: attr(data-n); position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font: 800 10.5px/18px var(--font-num); text-align: center; box-shadow: 0 0 0 2px var(--panel); }
+.mrow, .msrow { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border: 1px solid rgba(207,169,95,.22); }
+.mrow.got, .msrow.done { opacity: .6; }
+.mtxt { display: grid; gap: 3px; min-width: 0; }
+.mtxt b { font-size: 14px; } .mtxt small { font-size: 12px; color: var(--muted); } .mtxt em { font: 500 10.5px var(--font-num); font-style: normal; color: var(--muted); }
+.mdone { font-size: 12px; color: var(--muted); }
+.mbar { display: block; height: 7px; border-radius: 9px; background: rgba(255,255,255,.1); overflow: hidden; }
+.mbar i { display: block; height: 100%; background: linear-gradient(90deg, #c8922a, #f5c842); border-radius: inherit; }
+.mrw { font: 800 12px/1.5 var(--font-num); text-align: right; color: #ffd23a; }
+.lossopts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.lossopts button { min-height: 40px; font-size: 13px; }
+.lossopts button[aria-pressed="true"] { background: linear-gradient(180deg, #2f93f5, #1565c0); border-color: #64b5ff; color: #fff; }
+.settabs.six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 </style>
 
 <div class="app" id="app" data-felt="burgundy">
@@ -907,9 +927,11 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
       </div>
       <button type="button" class="notice" id="clubNotice"></button>
       <div class="jackpot"><span>배드빗 잭팟</span><b id="jackpot">0</b><small>포카드 이상으로 지면 터져요</small></div>
-      <div class="clubact">
+      <div class="clubact lobbtns">
         <button id="bonusBtn" class="small" type="button">출석 달력</button>
         <button id="wheelBtn" class="small" type="button">행운의 룰렛</button>
+        <button id="misBtn" class="small" type="button">미션</button>
+        <button id="mailBtn" class="small nbadge" type="button">우편함</button>
         <button id="rescueBtn" class="small" type="button" hidden>무료 칩 받기</button>
       </div>
     </div>
@@ -961,7 +983,6 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
       <div class="pre" id="preRow" hidden>
         <button type="button" data-pre="fold"><i></i><span>폴드</span></button>
         <button type="button" data-pre="call"><i></i><span>체크</span></button>
-        <button type="button" data-pre="callany"><i></i><span>무조건 콜</span></button>
       </div>
       <div id="actWrap">
         <div class="betpanel" id="betPanel" hidden>
@@ -1000,7 +1021,7 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
         <button type="button" data-sm="vib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 9v6M20 9v6"/></svg><span>진동</span><i class="sw" id="swVib"></i></button>
         <button type="button" data-sm="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>공유하기</span><em>›</em></button>
         <button type="button" data-sm="exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 12h10M16 8l4 4-4 4"/><path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/></svg><span>종료</span><em>›</em></button>
-        <p class="ver">살롱 포커 클럽 · 버전 1.9</p>
+        <p class="ver">살롱 포커 클럽 · 버전 2.0</p>
       </nav>
       <div class="sm-dim" id="smDim"></div>
     </div>
@@ -3347,6 +3368,148 @@ render = (orig => function () {
   if (NET.host) netBroadcast(false);
   $('tableView').dataset.net = NET.host ? 'host' : 'guest';
 })(render);
+/* =================== v2.0 player protection · daily missions · mailbox =================== */
+/* --- mailbox --- */
+S.mail = (S.mail || []).filter(m => !m.exp || m.exp >= today());
+const MAIL_DAYS = 7;
+function sendMail(title, body, chips, gold) {
+  const exp = dayStr(MAIL_DAYS);
+  S.mail.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, body: body || '', chips: chips || 0, gold: gold || 0, date: today(), exp, read: false, got: false });
+  S.mail.length = Math.min(S.mail.length, 60); save(); badgeLobby();
+}
+const mailUnread = () => S.mail.filter(m => !m.got && (m.chips || m.gold) || !m.read).length;
+function claimMail(m) { if (m.got) return 0; m.got = true; m.read = true; S.bank += m.chips; S.gold = (S.gold || 0) + m.gold; return 1; }
+function openMail() {
+  S.mail.forEach(m => { if (!m.chips && !m.gold) m.read = true; });
+  const rows = S.mail.length ? S.mail.map(m => `<div class="mrow ${m.got ? 'got' : ''}"><div class="mtxt"><b>${esc(m.title)}</b><small>${esc(m.body)}</small><em>${m.date} · ${m.exp}까지 보관</em></div>
+    ${m.chips || m.gold ? (m.got ? '<span class="mdone">받음</span>' : `<button type="button" class="shbuy" data-mail="${m.id}">${m.chips ? fmt(m.chips) + '칩 ' : ''}${m.gold ? COIN + m.gold : ''}</button>`) : ''}</div>`).join('') : '<p class="shnote">받은 우편이 없어요.</p>';
+  const can = S.mail.some(m => !m.got && (m.chips || m.gold));
+  openModal('우편함', `<p class="shnote">미션·레벨 업·이벤트 보상이 여기로 와요. 우편은 ${MAIL_DAYS}일 동안 보관돼요.</p><div class="shlist">${rows}</div>`, [
+    { label: '닫기' }, { label: '모두 받기', cls: 'primary', disabled: !can, fn: () => { let n = 0, c = 0, g = 0; S.mail.forEach(m => { if (!m.got && (m.chips || m.gold)) { c += m.chips; g += m.gold; n += claimMail(m); } }); save(); renderWallet(); badgeLobby(); SFX.win(false); toast(`우편 ${n}개 · ${fmt(c)}칩 · 골드 ${g}`); if (!T) renderLobby(); } }]);
+  save(); badgeLobby();
+  $('mBody').querySelectorAll('[data-mail]').forEach(b => b.onclick = () => { const m = S.mail.find(x => x.id === b.dataset.mail); if (m && claimMail(m)) { save(); renderWallet(); SFX.chip(5); toast(`${m.chips ? fmt(m.chips) + '칩 ' : ''}${m.gold ? '골드 ' + m.gold : ''} 받았어요`); } openMail(); });
+}
+/* level-up gold now arrives by mail */
+checkLevel = function () {
+  const L = lvInfo();
+  if (!S.lvSeen) { S.lvSeen = L.lv; return; }
+  if (L.lv > S.lvSeen) { let g = 0; for (let v = S.lvSeen + 1; v <= L.lv; v++) g += 10 + v * 5; S.lvSeen = L.lv; sendMail(`레벨 업! Lv.${L.lv}`, '레벨 업 보상이에요.', 0, g); SFX.level(); toast(`레벨 업! Lv.${L.lv} · 우편함에서 골드 ${g}을 받으세요`); }
+};
+/* --- daily & weekly missions --- */
+const MISSION_POOL = [
+  { k: 'hands', n: 10, t: '핸드 10번 플레이', g: 10, c: 1000 },
+  { k: 'hands', n: 20, t: '핸드 20번 플레이', g: 15, c: 2000 },
+  { k: 'win', n: 3, t: '팟 3번 이기기', g: 15, c: 1500 },
+  { k: 'win', n: 5, t: '팟 5번 이기기', g: 20, c: 2500 },
+  { k: 'sd', n: 3, t: '쇼다운까지 3번 가기', g: 10, c: 1000 },
+  { k: 'big', n: 1, t: '20BB 이상 큰 팟 이기기', g: 20, c: 2000 },
+  { k: 'throw', n: 2, t: '아이템 2번 던지기', g: 5, c: 500 },
+  { k: 'sng', n: 1, t: '싯앤고 1번 참가', g: 15, c: 1500 },
+];
+const WEEKLY = { k: 'hands', n: 150, t: '이번 주 핸드 150번', g: 100, c: 20000 };
+const weekKey = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+function missions() {
+  if (!S.mis || S.mis.date !== today()) {
+    const seed = today().split('-').join('') | 0, pool = MISSION_POOL.slice(), pickd = [], used = new Set();
+    for (let i = 0, s = seed; pickd.length < 3 && i < 50; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; const m = pool[(s >>> 16) % pool.length]; if (used.has(m.k)) continue; used.add(m.k); pickd.push({ ...m, p: 0, done: false }); }
+    S.mis = { date: today(), list: pickd };
+  }
+  if (!S.wmis || S.wmis.week !== weekKey()) S.wmis = { week: weekKey(), ...WEEKLY, p: 0, done: false };
+  return S.mis;
+}
+function missionTick(k, by) {
+  missions(); let fin = [];
+  [...S.mis.list, S.wmis].forEach(m => { if (m.k !== k || m.done) return; m.p = Math.min(m.n, m.p + (by || 1)); if (m.p >= m.n) { m.done = true; fin.push(m); } });
+  fin.forEach(m => { sendMail(`미션 완료 · ${m.t}`, '미션 보상이에요.', m.c * club().mult, m.g); toast(`미션 완료! ${m.t} · 우편함에서 보상을 받으세요`); });
+  if (fin.length) SFX.level();
+  save(); badgeLobby();
+}
+function openMissions() {
+  missions();
+  const row = m => `<div class="msrow ${m.done ? 'done' : ''}"><div class="mtxt"><b>${m.t}</b><span class="mbar"><i style="width:${Math.round(m.p / m.n * 100)}%"></i></span><small>${m.p}/${m.n}</small></div><span class="mrw">${m.done ? '완료 ✓' : `${fmt(m.c * club().mult)}칩<br>${COIN}${m.g}`}</span></div>`;
+  openModal('미션', `<p class="shnote">일일 미션은 매일 자정에 바뀌어요. 완료 보상은 우편함으로 보내 드려요.</p><div class="setlbl">오늘의 미션</div><div class="shlist">${S.mis.list.map(row).join('')}</div><div class="setlbl">주간 미션</div><div class="shlist">${row(S.wmis)}</div>`,
+    [{ label: '우편함 열기', fn: () => setTimeout(openMail, 0) }, { label: '닫기', cls: 'primary' }]);
+}
+/* --- player protection: daily loss limit, play-time reminder, age check --- */
+const LOSS_OPTS = [0, 5000, 10000, 30000, 100000, 300000];
+const LOCK_HOURS = 6;
+function lossDay() { if (!S.loss || S.loss.date !== today()) S.loss = { date: today(), net: 0 }; return S.loss; }
+function lossLimit() { const p = S.prot || {}; return p.pendingDay && p.pendingDay <= today() ? p.pending : (p.limit || 0); }
+function lockedUntil() { return S.prot && S.prot.lockUntil && S.prot.lockUntil > Date.now() ? S.prot.lockUntil : 0; }
+function lockMsg() { const t = new Date(lockedUntil()); return `오늘 정한 손실 한도에 도달해 ${t.getHours()}시 ${String(t.getMinutes()).padStart(2, '0')}분까지 게임에 참여할 수 없어요.`; }
+function handResult(r) {
+  if (r.played) { missionTick('hands'); if (r.won) missionTick('win'); if (r.sd) missionTick('sd'); if (r.won && r.delta >= r.bb * 20) missionTick('big'); }
+  const L = lossDay(); L.net += r.delta; const lim = lossLimit() * club().mult;
+  if (lim && -L.net >= lim && !lockedUntil()) {
+    S.prot = Object.assign(S.prot || {}, { lockUntil: Date.now() + LOCK_HOURS * 3600000 }); save();
+    toast('하루 손실 한도에 도달했어요. 이 핸드가 끝나면 테이블에서 나가요');
+    if (T) { T.leaving = true; setTimeout(() => { if (T) { exitTable(); openModal('이용 제한', `<p>${lockMsg()}</p><p class="shnote">설정 > 이용 제한에서 한도를 바꿀 수 있어요. 한도를 높이는 것은 다음 날부터 적용돼요.</p>`, [{ label: '확인', cls: 'primary' }]); } }, 2500); }
+  }
+  save();
+}
+recordStats = (orig => function (won) {
+  orig(won);
+  const me = T && T.seats[0];
+  if (me && me.hole && me.hole.length && !me.sitting) handResult({ played: true, won: won.has(me), delta: me.chips - me.startChips, sd: T.reveal && !me.folded, bb: T.bb });
+})(recordStats);
+netClientResult = (orig => function () {
+  orig();
+  const me = T && T.seats[0]; if (!me || !me.isHuman || me.sitting) return;
+  handResult({ played: true, won: T.winners.has(me), delta: me.chips - me.startChips, sd: T.reveal && !me.folded, bb: T.bb });
+})(netClientResult);
+const guardPlay = fn => function () { if (lockedUntil()) { openModal('이용 제한', `<p>${lockMsg()}</p>`, [{ label: '확인', cls: 'primary' }]); return; } if (!S.adult) { ageGate(); return; } return fn.apply(this, arguments); };
+openRing = guardPlay(openRing);
+buyInDialog = (orig => function (cfg0, rebuy) { if (rebuy) return orig(cfg0, rebuy); return guardPlay(orig)(cfg0, rebuy); })(buyInDialog);
+sngDialog = guardPlay(sngDialog);
+openSng = (orig => guardPlay(function (g) { missionTick('sng'); return orig(g); }))(openSng);
+throwItem = (orig => function (from, to, it) { const r = orig(from, to, it); if (from === 0) missionTick('throw'); return r; })(throwItem);
+let playMin = 0;
+setInterval(() => { if (!T || document.hidden) return; playMin++; if (playMin % 60 === 0) toast(`게임을 ${playMin / 60}시간 하셨어요. 잠시 쉬어 가세요`); }, 60000);
+function ageGate() {
+  openModal('이용 연령 확인', `<p>살롱 포커 클럽은 <b>만 19세 이상</b>만 이용할 수 있어요.</p><p class="shnote">게임머니는 현금으로 바꿀 수 없고, 현금 가치가 없어요.</p>`, [
+    { label: '19세 미만이에요', fn: () => setTimeout(() => openModal('이용할 수 없어요', '<p>만 19세 미만은 이용할 수 없어요.</p>', [{ label: '확인', fn: () => setTimeout(ageGate, 0) }]), 0) },
+    { label: '만 19세 이상이에요', cls: 'primary', fn: () => { S.adult = true; save(); toast('확인했어요. 즐거운 게임 되세요'); } },
+  ]);
+}
+/* settings: 이용 제한 tab */
+openSettings = (orig => function (tab) {
+  if (tab === 'protect' || (tab === undefined && setTab === 'protect')) return openProtect();
+  orig(tab);
+  const tabs = $('mBody').querySelector('.settabs');
+  if (tabs) tabs.classList.add('six');
+  if (tabs && !tabs.querySelector('[data-st=protect]')) { const b = document.createElement('button'); b.type = 'button'; b.dataset.st = 'protect'; b.setAttribute('aria-selected', 'false'); b.textContent = '이용 제한'; b.onclick = () => { setTab = 'protect'; SFX.click(); openProtect(); }; tabs.appendChild(b); }
+})(openSettings);
+function openProtect() {
+  setTab = 'protect';
+  const p = S.prot || {}, cur = p.limit || 0, L = lossDay(), lim = lossLimit() * club().mult;
+  const opt = v => `<button type="button" data-loss="${v}" aria-pressed="${(p.pendingDay ? p.pending : cur) === v}">${v ? fmt(v * club().mult) + '칩' : '끄기'}</button>`;
+  openModal('설정', `<div class="cats settabs six">${[['profile', '프로필'], ['sound', '사운드'], ['notif', '알림'], ['game', '게임'], ['table', '테이블'], ['protect', '이용 제한']].map(([k, l]) => `<button type="button" data-st="${k}" aria-selected="${k === 'protect'}">${l}</button>`).join('')}</div>
+    <div class="setbody"><div class="setlbl">하루 손실 한도</div><p class="shnote">오늘 잃은 칩이 한도에 닿으면 ${LOCK_HOURS}시간 동안 게임에 참여할 수 없어요. 한도를 낮추거나 끄는 것은 바로, 높이는 것은 다음 날부터 적용돼요.</p>
+    <div class="lossopts">${LOSS_OPTS.map(opt).join('')}</div>
+    <p class="shnote">오늘 손익 <b>${L.net >= 0 ? '+' : ''}${fmt(L.net)}</b>칩 · 적용 중인 한도 <b>${lim ? fmt(lim) + '칩' : '없음'}</b>${p.pendingDay && p.pendingDay > today() ? ` · 내일부터 ${p.pending ? fmt(p.pending * club().mult) + '칩' : '끄기'}` : ''}${lockedUntil() ? `<br><b style="color:#ff7d88">${lockMsg()}</b>` : ''}</p>
+    <div class="setlbl">이용 안내</div><p class="shnote">· 게임머니는 현금으로 바꿀 수 없어요.<br>· 게임머니 선물·송금 기능은 없어요.<br>· 테이블 최대 바이인이 한 판에 걸 수 있는 최대 금액이에요.<br>· 1시간마다 이용 시간을 알려 드려요.</p></div>`, [{ label: '확인', cls: 'primary' }]);
+  const M = $('mBody');
+  M.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { setTab = b.dataset.st; SFX.click(); b.dataset.st === 'protect' ? openProtect() : openSettings(); });
+  M.querySelectorAll('[data-loss]').forEach(b => b.onclick = () => {
+    const v = +b.dataset.loss, now = lossLimit(); S.prot = S.prot || {};
+    if (now && (v === 0 || v > now)) { S.prot.pending = v; S.prot.pendingDay = dayStr(1); toast('한도를 높이거나 끄는 것은 내일부터 적용돼요'); }
+    else { S.prot.limit = v; delete S.prot.pending; delete S.prot.pendingDay; toast(v ? `하루 손실 한도 ${fmt(v * club().mult)}칩` : '손실 한도를 껐어요'); }
+    save(); SFX.click(); openProtect();
+  });
+}
+if (S.prot && S.prot.pendingDay && S.prot.pendingDay <= today()) { S.prot.limit = S.prot.pending; delete S.prot.pending; delete S.prot.pendingDay; }
+/* lobby buttons + badges */
+function badgeLobby() {
+  const mb = $('mailBtn'), ms = $('misBtn'); if (!mb || !ms) return;
+  const n = mailUnread(); mb.dataset.n = n > 0 ? n : ''; missions();
+  const left = S.mis.list.filter(m => !m.done).length; ms.textContent = left ? `미션 · ${3 - left}/3` : '미션 ✓';
+}
+$('misBtn').onclick = () => { SFX.click(); openMissions(); };
+$('mailBtn').onclick = () => { SFX.click(); openMail(); };
+renderLobby = (orig => function () { orig(); badgeLobby(); })(renderLobby);
+if (!S.mailWelcome) { S.mailWelcome = 1; sendMail('살롱에 오신 걸 환영해요', '시작 선물이에요. 매일 미션을 완료하면 보상이 우편으로 와요.', 5000, 30); }
+missions(); badgeLobby();
+if (!S.adult) setTimeout(ageGate, 300);
 window.addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 if (S.refunded) { const r = S.refunded; delete S.refunded; save(); setTimeout(() => toast(`지난번 테이블에 남아 있던 칩 ${fmt(r)}개를 지갑으로 돌려드렸어요`), 400); }
