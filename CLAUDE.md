@@ -23,6 +23,12 @@
 - 매월 자동으로 다시 채워지는 무료 한도가 있지만 키가 필요한 후보(김마담이 키를 주면 연결): Bright Data MCP(월 5,000건), Tavily(월 1,000크레딧), Braintrust(월 $10), Pollinations(무료 등급 키).
 - 제외: GonkaRouter·Baichuan·Qwen·AMD Token Lab·Liquid AI(1회성·기간 한정).
 
+## 배포 규칙 (김마담 지시, 2026-12-09)
+- 앱을 수정해 배포할 때마다 **김마담 크래프트(KIMMADAM CRAFT)** 앱 목록에도 항상 같이 업데이트한다.
+- 김마담 크래프트 위치: 김마담 PC `C:\Kimmadam-Code\kimmadam-craft\kimmadam-repo` (로컬 앱 런처, Desktop Apps / Web & Local Apps 목록).
+- 마담스 홀덤(살롱 포커 클럽)은 **Web & Local Apps**에 웹 앱으로 등록: https://claude.ai/artifact/JQ7REHbufrEAsroYsW9QC7 , 버전은 게임 사이드 메뉴의 버전 번호(현재 2.1)를 따른다.
+- 클라우드 세션에서 크래프트 폴더에 닿지 못하면, 바꿀 내용(버전·설명·링크)을 정리해 김마담에게 알리고 다음 연결 때 반영한다.
+
 ## 3. 응대 방식
 - 전문적·직선적·논리적으로, 차분하고 고혹적인 어조로 응대한다.
 - 정보 요청 시 최신 웹 검색을 적극 활용하고 모든 내용에 출처를 표기한다.
