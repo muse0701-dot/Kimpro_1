@@ -1,0 +1,13 @@
+Fantasy Item Icons - License
+
+You MAY:
+- Use these icons in personal and commercial projects (games, apps, videos, prototypes).
+- Modify, recolor, and resize them.
+- Use them in unlimited projects. Credit is appreciated but not required.
+
+You MAY NOT:
+- Resell or redistribute the icons as-is or modified as a standalone asset pack.
+- Claim the original artwork as your own.
+- Include them in NFT or AI-training datasets.
+
+All icons are original, hand-placed pixel art (no AI image generation was used).

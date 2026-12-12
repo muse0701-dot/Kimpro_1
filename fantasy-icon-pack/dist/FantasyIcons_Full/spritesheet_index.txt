@@ -1,0 +1,121 @@
+Spritesheet: 8 columns, 16x16 cells, left-to-right, top-to-bottom
+  0  col 0  row 0  sword_common
+  1  col 1  row 0  dagger_common
+  2  col 2  row 0  axe_common
+  3  col 3  row 0  hammer_common
+  4  col 4  row 0  bow_common
+  5  col 5  row 0  arrow_common
+  6  col 6  row 0  staff_common
+  7  col 7  row 0  wand_common
+  8  col 0  row 1  shield_common
+  9  col 1  row 1  helmet_common
+ 10  col 2  row 1  armor_common
+ 11  col 3  row 1  boots_common
+ 12  col 4  row 1  ring_common
+ 13  col 5  row 1  amulet_common
+ 14  col 6  row 1  crown_common
+ 15  col 7  row 1  potion_common
+ 16  col 0  row 2  vial_common
+ 17  col 1  row 2  scroll_common
+ 18  col 2  row 2  book_common
+ 19  col 3  row 2  key_common
+ 20  col 4  row 2  gem_common
+ 21  col 5  row 2  coins_common
+ 22  col 6  row 2  chest_common
+ 23  col 7  row 2  mushroom_common
+ 24  col 0  row 3  sword_uncommon
+ 25  col 1  row 3  dagger_uncommon
+ 26  col 2  row 3  axe_uncommon
+ 27  col 3  row 3  hammer_uncommon
+ 28  col 4  row 3  bow_uncommon
+ 29  col 5  row 3  arrow_uncommon
+ 30  col 6  row 3  staff_uncommon
+ 31  col 7  row 3  wand_uncommon
+ 32  col 0  row 4  shield_uncommon
+ 33  col 1  row 4  helmet_uncommon
+ 34  col 2  row 4  armor_uncommon
+ 35  col 3  row 4  boots_uncommon
+ 36  col 4  row 4  ring_uncommon
+ 37  col 5  row 4  amulet_uncommon
+ 38  col 6  row 4  crown_uncommon
+ 39  col 7  row 4  potion_uncommon
+ 40  col 0  row 5  vial_uncommon
+ 41  col 1  row 5  scroll_uncommon
+ 42  col 2  row 5  book_uncommon
+ 43  col 3  row 5  key_uncommon
+ 44  col 4  row 5  gem_uncommon
+ 45  col 5  row 5  coins_uncommon
+ 46  col 6  row 5  chest_uncommon
+ 47  col 7  row 5  mushroom_uncommon
+ 48  col 0  row 6  sword_rare
+ 49  col 1  row 6  dagger_rare
+ 50  col 2  row 6  axe_rare
+ 51  col 3  row 6  hammer_rare
+ 52  col 4  row 6  bow_rare
+ 53  col 5  row 6  arrow_rare
+ 54  col 6  row 6  staff_rare
+ 55  col 7  row 6  wand_rare
+ 56  col 0  row 7  shield_rare
+ 57  col 1  row 7  helmet_rare
+ 58  col 2  row 7  armor_rare
+ 59  col 3  row 7  boots_rare
+ 60  col 4  row 7  ring_rare
+ 61  col 5  row 7  amulet_rare
+ 62  col 6  row 7  crown_rare
+ 63  col 7  row 7  potion_rare
+ 64  col 0  row 8  vial_rare
+ 65  col 1  row 8  scroll_rare
+ 66  col 2  row 8  book_rare
+ 67  col 3  row 8  key_rare
+ 68  col 4  row 8  gem_rare
+ 69  col 5  row 8  coins_rare
+ 70  col 6  row 8  chest_rare
+ 71  col 7  row 8  mushroom_rare
+ 72  col 0  row 9  sword_epic
+ 73  col 1  row 9  dagger_epic
+ 74  col 2  row 9  axe_epic
+ 75  col 3  row 9  hammer_epic
+ 76  col 4  row 9  bow_epic
+ 77  col 5  row 9  arrow_epic
+ 78  col 6  row 9  staff_epic
+ 79  col 7  row 9  wand_epic
+ 80  col 0  row 10  shield_epic
+ 81  col 1  row 10  helmet_epic
+ 82  col 2  row 10  armor_epic
+ 83  col 3  row 10  boots_epic
+ 84  col 4  row 10  ring_epic
+ 85  col 5  row 10  amulet_epic
+ 86  col 6  row 10  crown_epic
+ 87  col 7  row 10  potion_epic
+ 88  col 0  row 11  vial_epic
+ 89  col 1  row 11  scroll_epic
+ 90  col 2  row 11  book_epic
+ 91  col 3  row 11  key_epic
+ 92  col 4  row 11  gem_epic
+ 93  col 5  row 11  coins_epic
+ 94  col 6  row 11  chest_epic
+ 95  col 7  row 11  mushroom_epic
+ 96  col 0  row 12  sword_legendary
+ 97  col 1  row 12  dagger_legendary
+ 98  col 2  row 12  axe_legendary
+ 99  col 3  row 12  hammer_legendary
+100  col 4  row 12  bow_legendary
+101  col 5  row 12  arrow_legendary
+102  col 6  row 12  staff_legendary
+103  col 7  row 12  wand_legendary
+104  col 0  row 13  shield_legendary
+105  col 1  row 13  helmet_legendary
+106  col 2  row 13  armor_legendary
+107  col 3  row 13  boots_legendary
+108  col 4  row 13  ring_legendary
+109  col 5  row 13  amulet_legendary
+110  col 6  row 13  crown_legendary
+111  col 7  row 13  potion_legendary
+112  col 0  row 14  vial_legendary
+113  col 1  row 14  scroll_legendary
+114  col 2  row 14  book_legendary
+115  col 3  row 14  key_legendary
+116  col 4  row 14  gem_legendary
+117  col 5  row 14  coins_legendary
+118  col 6  row 14  chest_legendary
+119  col 7  row 14  mushroom_legendary
