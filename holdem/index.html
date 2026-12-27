@@ -912,7 +912,7 @@ kbd { font-family: var(--font-num); font-size: 11px; border: 1px solid rgba(207,
     <div class="clubcard">
       <div>
         <div class="eyebrow">MY CLUB</div>
-        <h2 id="clubName">마담 살롱</h2>
+        <h2 id="clubName">마담 홀덤</h2>
         <div class="clubmeta">
           <span>ID <b id="clubId">070101</b></span>
           <span>회원 <b id="clubMembers">0</b>명</span>
@@ -1343,7 +1343,7 @@ function equity(hole, board, opps, iters, mode) {
 
 /* =================== persistent club state =================== */
 const KEY = 'salon-poker-club.v2';
-const PRESET_CLUBS = { '070101': { name: '마담 살롱', mult: 1 }, '330770': { name: '청담 하이롤러', mult: 5 }, '515151': { name: '을지로 나이트', mult: 2 } };
+const PRESET_CLUBS = { '070101': { name: '마담 홀덤', mult: 1 }, '330770': { name: '청담 하이롤러', mult: 5 }, '515151': { name: '을지로 나이트', mult: 2 } };
 const RING = [
   { id: 'n1', name: '루키 테이블', game: 'holdem', mode: 'nlh', sb: 5, bb: 10, tier: 'micro' },
   { id: 'n2', name: '홀덤 클래식', game: 'holdem', mode: 'nlh', sb: 10, bb: 20, tier: 'low' },
@@ -1366,7 +1366,7 @@ function makeClub(id, name, mult) { return { id, name, mult, members: shuffle(CH
 function defaults() {
   let bank = 10000, stats = { hands: 0, won: 0, biggest: 0, sngPlayed: 0, sngWins: 0, sngCash: 0, net: 0 }, nick = '김마담';
   try { const old = JSON.parse(localStorage.getItem('salon-poker-club.v1')); if (old) { bank = old.bank ?? bank; stats = { ...stats, ...old.stats }; nick = old.nick || nick; } } catch (e) { /* ignore */ }
-  return { nick, avatar: null, bank, clubs: [makeClub('070101', '마담 살롱', 1)], cur: '070101', stats, lastBonus: '', audio: { bgm: true, sfx: true } };
+  return { nick, avatar: null, bank, clubs: [makeClub('070101', '마담 홀덤', 1)], cur: '070101', stats, lastBonus: '', audio: { bgm: true, sfx: true } };
 }
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || defaults(); } catch (e) { S = defaults(); }
@@ -1375,7 +1375,8 @@ S.opt = Object.assign({ fourColor: true, back: 'blue', showHand: true, fast: fal
 if (S.seatChips > 0) { S.bank += S.seatChips; S.stats.net = (S.stats.net || 0) + S.seatChips; S.refunded = S.seatChips; S.seatChips = 0; }
 if (!S.opt.allinV2) { S.opt.confirmAllin = false; S.opt.allinV2 = true; }
 S.gold = S.gold ?? 20; S.jackpot = S.jackpot || 52480; S.daily = S.daily || { streak: 0, last: '' }; S.hist = S.hist || [];
-S.clubs.forEach(cl => { cl.tables = cl.tables || []; if (cl.notice == null) cl.notice = cl.id === '070101' ? '마담 살롱에 오신 걸 환영해요.\n매너 있는 플레이, 즐거운 한 판!' : `${cl.name} 공지 · 즐거운 게임 되세요.`; });
+S.clubs.forEach(cl => { if (cl.id === '070101' && cl.name === '마담 살롱') cl.name = '마담 홀덤'; if (cl.notice && cl.notice.startsWith('마담 살롱에')) cl.notice = cl.notice.replace('마담 살롱에', '마담 홀덤에'); });
+S.clubs.forEach(cl => { cl.tables = cl.tables || []; if (cl.notice == null) cl.notice = cl.id === '070101' ? '마담 홀덤에 오신 걸 환영해요.\n매너 있는 플레이, 즐거운 한 판!' : `${cl.name} 공지 · 즐거운 게임 되세요.`; });
 S.clubs.forEach(cl => CHARS.forEach(ch => { if (!cl.members.some(m => m.cid === ch.id)) cl.members.push({ cid: ch.id, chips: rnd(30, 300) * 100 * cl.mult }); }));
 function save() {
   try {
